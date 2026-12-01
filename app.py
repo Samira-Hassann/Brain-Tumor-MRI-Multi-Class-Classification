@@ -1,12 +1,16 @@
 
 import os
-import zipfile
 import io
+import zipfile
 
 import gdown
 import numpy as np
 import pandas as pd
 import streamlit as st
+
+# =========================================================
+# ENVIRONMENT
+# =========================================================
 
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 os.environ.setdefault("TF_ENABLE_ONEDNN_OPTS", "0")
@@ -17,15 +21,20 @@ from tensorflow.keras.applications.resnet50 import preprocess_input
 
 
 # =========================================================
-# CONFIGURATION
+# PAGE CONFIG
 # =========================================================
 
 st.set_page_config(
-    page_title="BrainCare AI | MRI Analysis",
+    page_title="BrainCare AI",
     page_icon="🧠",
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+
+# =========================================================
+# MODEL CONFIGURATION
+# =========================================================
 
 MODEL_FILE_ID = "1PMZpiT6D1Pk0a-Em4ZlCkWGe_dT6pMz5"
 MODEL_LOCAL_PATH = "ResNet50_best.keras"
@@ -63,62 +72,121 @@ CLASS_INFO = {
 }
 
 BENCHMARK = pd.DataFrame([
-    {"Model": "ResNet50", "Test Accuracy": "95.90%", "Test Loss": 0.3566, "Macro F1": 0.9579, "Parameters": "24.1M"},
-    {"Model": "EfficientNetB0", "Test Accuracy": "95.33%", "Test Loss": 0.3429, "Macro F1": 0.9520, "Parameters": "~5.3M"},
-    {"Model": "DenseNet121", "Test Accuracy": "94.89%", "Test Loss": 0.4011, "Macro F1": 0.9479, "Parameters": "~8.0M"},
-    {"Model": "Custom CNN", "Test Accuracy": "81.44%", "Test Loss": 0.7775, "Macro F1": 0.8051, "Parameters": "4.28M"}
+    {
+        "Model": "ResNet50 (Deployed)",
+        "Test Accuracy": "95.90%",
+        "Test Loss": 0.3566,
+        "Macro F1": 0.9579,
+        "Parameters": "24.1M"
+    },
+    {
+        "Model": "EfficientNetB0",
+        "Test Accuracy": "95.33%",
+        "Test Loss": 0.3429,
+        "Macro F1": 0.9520,
+        "Parameters": "~5.3M"
+    },
+    {
+        "Model": "DenseNet121",
+        "Test Accuracy": "94.89%",
+        "Test Loss": 0.4011,
+        "Macro F1": 0.9479,
+        "Parameters": "~8.0M"
+    },
+    {
+        "Model": "Custom CNN",
+        "Test Accuracy": "81.44%",
+        "Test Loss": 0.7775,
+        "Macro F1": 0.8051,
+        "Parameters": "4.28M"
+    }
 ])
 
 METRICS = pd.DataFrame([
-    {"Class": "Glioma", "Precision": 0.9970, "Recall": 0.8575, "F1-Score": 0.9220, "Support": 386},
-    {"Class": "Meningioma", "Precision": 0.9282, "Recall": 0.9749, "F1-Score": 0.9510, "Support": 398},
-    {"Class": "No Tumor", "Precision": 0.9412, "Recall": 1.0000, "F1-Score": 0.9697, "Support": 400},
-    {"Class": "Pituitary", "Precision": 0.9780, "Recall": 1.0000, "F1-Score": 0.9889, "Support": 400}
+    {
+        "Class": "Glioma",
+        "Precision": 0.9970,
+        "Recall": 0.8575,
+        "F1-Score": 0.9220,
+        "Support": 386
+    },
+    {
+        "Class": "Meningioma",
+        "Precision": 0.9282,
+        "Recall": 0.9749,
+        "F1-Score": 0.9510,
+        "Support": 398
+    },
+    {
+        "Class": "No Tumor",
+        "Precision": 0.9412,
+        "Recall": 1.0000,
+        "F1-Score": 0.9697,
+        "Support": 400
+    },
+    {
+        "Class": "Pituitary",
+        "Precision": 0.9780,
+        "Recall": 1.0000,
+        "F1-Score": 0.9889,
+        "Support": 400
+    }
 ])
 
 
 # =========================================================
-# CUSTOM CSS
+# PREMIUM CLINICAL DESIGN SYSTEM
 # =========================================================
-
 
 st.markdown("""
 <style>
 
-/* =========================================
-   1. GLOBAL THEME
-========================================= */
+@import url(
+'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap'
+);
 
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+/* -----------------------------------------
+   GLOBAL
+----------------------------------------- */
 
 :root {
-    --primary: #17365D;
-    --blue: #3978D5;
-    --blue-light: #EAF2FF;
-    --background: #F4F7FC;
+    --navy: #172B45;
+    --navy-light: #344B65;
+
+    --teal: #168F91;
+    --teal-dark: #117778;
+    --teal-soft: #EAF6F5;
+
     --white: #FFFFFF;
-    --text: #25364B;
-    --muted: #8291A5;
-    --border: #E5EBF3;
-    --green: #219568;
-    --red: #D95757;
+    --surface: #F8FAFB;
+
+    --text: #35465A;
+    --muted: #8996A5;
+
+    --border: #E9EDF1;
+
+    --success: #23865B;
+    --success-bg: #EDF7F1;
+
+    --danger: #C85D57;
+    --danger-bg: #FDF1EF;
 }
 
-html, body, [class*="css"], [data-testid="stAppViewContainer"] {
+html, body, [class*="css"] {
     font-family: 'Poppins', sans-serif !important;
 }
 
 .stApp {
-    background: var(--background) !important;
+    background: #FFFFFF !important;
     color: var(--text) !important;
 }
 
-[data-testid="stHeader"] {
-    background: transparent !important;
+[data-testid="stAppViewContainer"] {
+    background: #FFFFFF !important;
 }
 
-[data-testid="stToolbar"] {
-    right: 1rem;
+[data-testid="stHeader"] {
+    background: #FFFFFF !important;
 }
 
 .block-container {
@@ -126,15 +194,9 @@ html, body, [class*="css"], [data-testid="stAppViewContainer"] {
     padding: 2rem 3rem 3rem !important;
 }
 
-/* Force light appearance */
-
-html {
-    color-scheme: light !important;
-}
-
-/* =========================================
-   2. SIDEBAR
-========================================= */
+/* -----------------------------------------
+   SIDEBAR
+----------------------------------------- */
 
 [data-testid="stSidebar"] {
     background: #FFFFFF !important;
@@ -149,175 +211,191 @@ html {
     font-family: 'Poppins', sans-serif !important;
 }
 
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
-    color: var(--text);
-}
-
-[data-testid="stSidebar"] label {
-    color: var(--text) !important;
-    font-weight: 500 !important;
-    font-size: 13px !important;
-}
-
-.sidebar-logo {
+.brand {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 5px 28px;
+    padding: 12px 4px 30px;
 }
 
-.logo-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #3978D5, #79A9EF);
+.brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--navy);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
+    font-size: 23px;
 }
 
-.logo-title {
-    color: var(--primary) !important;
-    font-size: 20px;
+.brand-name {
+    font-size: 19px;
     font-weight: 800;
+    color: var(--navy);
+    letter-spacing: -0.7px;
 }
 
-.logo-title span {
-    color: var(--blue);
+.brand-name span {
+    color: var(--teal);
 }
 
-.logo-subtitle {
+.brand-tagline {
+    font-size: 8px;
     color: var(--muted);
-    font-size: 9px;
-    letter-spacing: 1.8px;
+    letter-spacing: 1.7px;
     margin-top: 3px;
 }
 
-.sidebar-label {
-    color: #9AA8BA !important;
-    font-size: 10px;
+.sidebar-heading {
+    color: #A0AAB5;
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-    margin: 22px 0 10px 5px;
+    letter-spacing: 1.7px;
+    margin: 20px 0 12px;
 }
 
-.sidebar-info {
-    background: #F0F5FC;
-    border: 1px solid #E4ECF8;
-    border-radius: 14px;
-    padding: 16px;
-    margin-top: 25px;
-    font-size: 11px;
-    color: #63748B !important;
-    line-height: 1.9;
-}
-
-/* Sidebar radio navigation */
-
-[data-testid="stSidebar"] [data-testid="stRadio"] > div {
-    gap: 8px;
-}
+/* Navigation */
 
 [data-testid="stSidebar"] [data-testid="stRadio"] label {
-    background: #FFFFFF;
-    border-radius: 10px;
-    padding: 9px 12px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    transition: 0.2s;
 }
 
 [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
-    background: #F0F5FC;
+    background: #F3F7F7;
 }
 
-/* =========================================
-   3. PAGE HEADER
-========================================= */
+[data-testid="stSidebar"] [data-testid="stRadio"] p {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--navy);
+}
 
-.top-header {
+.sidebar-bottom {
+    margin-top: 35px;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 2;
+}
+
+.sidebar-bottom strong {
+    color: var(--navy);
+}
+
+/* -----------------------------------------
+   HEADER
+----------------------------------------- */
+
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
     margin-bottom: 30px;
+    gap: 15px;
 }
 
-.page-title {
-    font-size: 30px !important;
-    font-weight: 800 !important;
-    color: var(--primary) !important;
+.header-title {
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--navy);
     letter-spacing: -0.8px;
     margin: 0;
 }
 
-.page-description {
-    color: var(--muted) !important;
-    font-size: 12px;
-    margin-top: 7px;
+.header-description {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 6px;
 }
 
-.system-status {
-    background: #E6F6ED;
-    color: #218354 !important;
-    padding: 9px 15px;
+.header-status {
+    border: 1px solid #D8EDE8;
+    background: #F5FAF8;
+    color: var(--success);
     border-radius: 30px;
-    font-size: 10px;
-    font-weight: 700;
+    padding: 8px 13px;
+    font-size: 9px;
+    font-weight: 600;
     white-space: nowrap;
 }
 
-/* =========================================
-   4. CARDS
-========================================= */
+/* -----------------------------------------
+   SECTION TITLES
+----------------------------------------- */
+
+.section-heading {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 5px;
+}
+
+.section-description {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+/* -----------------------------------------
+   CARDS
+----------------------------------------- */
 
 .card {
-    background: #FFFFFF !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 18px !important;
-    padding: 23px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
     margin-bottom: 18px;
-    box-shadow: 0 4px 18px rgba(25, 55, 90, 0.035);
 }
 
-.card-title {
-    font-size: 16px;
-    color: var(--primary) !important;
+.card-heading {
+    font-size: 14px;
     font-weight: 700;
-    margin-bottom: 6px;
+    color: var(--navy);
 }
 
-.card-subtitle {
-    color: var(--muted) !important;
-    font-size: 11px;
+.card-description {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
     margin-bottom: 20px;
 }
 
-/* =========================================
-   5. UPLOAD AREA
-========================================= */
+/* -----------------------------------------
+   UPLOAD
+----------------------------------------- */
 
-.upload-hint {
-    background: #F4F8FE !important;
-    border: 1.5px dashed #A9C6ED !important;
-    border-radius: 15px;
-    padding: 30px 15px;
+.upload-area {
+    background: #FAFCFC;
+    border: 1px dashed #B8D8D5;
+    border-radius: 12px;
+    padding: 26px 15px;
     text-align: center;
-    margin-bottom: 12px;
+    margin: 16px 0;
 }
 
 .upload-icon {
-    font-size: 36px;
+    font-size: 30px;
+    color: var(--teal);
     margin-bottom: 10px;
 }
 
 .upload-title {
-    color: var(--primary) !important;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy);
 }
 
-.upload-text {
-    color: var(--muted) !important;
-    font-size: 11px;
-    margin-top: 6px;
+.upload-description {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 7px;
 }
 
 /* File uploader */
@@ -325,240 +403,263 @@ html {
 [data-testid="stFileUploader"] {
     background: #FFFFFF !important;
     border: 1px solid var(--border) !important;
-    border-radius: 12px !important;
-    padding: 12px !important;
+    border-radius: 10px !important;
+    padding: 10px !important;
 }
 
 [data-testid="stFileUploader"] section {
-    background: #F8FAFD !important;
-    border: 1px dashed #C7D6EA !important;
-    border-radius: 10px !important;
+    background: #FAFCFC !important;
+    border: 1px dashed #C8DAD9 !important;
+    border-radius: 9px !important;
 }
 
 [data-testid="stFileUploader"] button {
-    background: #3978D5 !important;
-    color: #FFFFFF !important;
+    background: var(--navy) !important;
+    color: white !important;
     border: none !important;
-    border-radius: 8px !important;
+    border-radius: 7px !important;
+    font-size: 11px !important;
 }
 
-/* =========================================
-   6. ANALYSIS RESULTS
-========================================= */
+/* -----------------------------------------
+   MRI PREVIEW
+----------------------------------------- */
 
-.result-normal {
-    background: #E8F7EF !important;
-    color: #218354 !important;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 11px;
+.preview-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+}
+
+/* -----------------------------------------
+   RESULT
+----------------------------------------- */
+
+.result-status {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 9px;
     font-weight: 700;
-    display: inline-block;
+    letter-spacing: 0.5px;
 }
 
-.result-tumor {
-    background: #FFF0ED !important;
-    color: #D95757 !important;
-    padding: 8px 14px;
-    border-radius: 8px;
-    font-size: 11px;
+.normal {
+    background: var(--success-bg);
+    color: var(--success);
+}
+
+.abnormal {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.result-title {
+    color: var(--navy);
+    font-size: 22px;
     font-weight: 700;
-    display: inline-block;
-}
-
-.result-name {
-    font-size: 23px;
-    font-weight: 800;
-    color: var(--primary) !important;
-    margin: 17px 0 9px;
+    margin: 15px 0 8px;
 }
 
 .result-description {
-    font-size: 11px;
-    color: #718096 !important;
+    color: var(--muted);
+    font-size: 10px;
     line-height: 1.9;
 }
 
-.confidence-box {
-    background: #F0F5FD !important;
-    border: 1px solid #E5EDFA;
-    border-radius: 14px;
+.confidence-panel {
+    border: 1px solid var(--border);
+    border-radius: 11px;
     padding: 17px;
-    margin: 18px 0;
+    margin: 20px 0;
 }
 
 .confidence-label {
-    color: var(--muted) !important;
-    font-size: 10px;
+    color: var(--muted);
+    font-size: 9px;
     font-weight: 600;
     letter-spacing: 1px;
 }
 
 .confidence-value {
-    color: var(--blue) !important;
+    color: var(--teal);
     font-size: 30px;
-    font-weight: 800;
-    margin-top: 5px;
+    font-weight: 700;
+    margin-top: 4px;
 }
 
-/* =========================================
-   7. PROBABILITY BARS
-========================================= */
+/* -----------------------------------------
+   PROBABILITY
+----------------------------------------- */
 
-.probability-row {
+.probability-item {
     margin: 15px 0;
 }
 
 .probability-header {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
-    margin-bottom: 8px;
-    color: var(--text) !important;
+    align-items: center;
+    margin-bottom: 7px;
+    font-size: 10px;
+    color: var(--text);
 }
 
-.probability-header b {
-    color: var(--primary) !important;
+.probability-header strong {
+    color: var(--navy);
 }
 
 .probability-track {
-    height: 8px;
-    background: #E9EEF5 !important;
+    height: 7px;
+    width: 100%;
+    background: #EDF1F3;
     border-radius: 20px;
     overflow: hidden;
 }
 
 .probability-fill {
     height: 100%;
-    background: linear-gradient(90deg, #3978D5, #80B3F7) !important;
+    background: var(--teal);
     border-radius: 20px;
 }
 
-/* =========================================
-   8. METRICS
-========================================= */
+/* -----------------------------------------
+   METRIC CARDS
+----------------------------------------- */
 
 .metric-card {
-    background: #FFFFFF !important;
+    background: #FFFFFF;
     border: 1px solid var(--border);
-    border-radius: 15px;
-    padding: 20px;
-    box-shadow: 0 3px 15px rgba(25, 55, 90, 0.025);
+    border-radius: 12px;
+    padding: 19px;
+    height: 100%;
 }
 
 .metric-label {
-    color: var(--muted) !important;
-    font-size: 10px;
+    color: var(--muted);
+    font-size: 9px;
     font-weight: 600;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.6px;
 }
 
 .metric-value {
-    font-size: 27px;
-    font-weight: 800;
-    color: var(--primary) !important;
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--navy);
     margin-top: 9px;
 }
 
-/* =========================================
-   9. TABS
-========================================= */
+.metric-note {
+    font-size: 9px;
+    color: var(--teal);
+    margin-top: 5px;
+}
+
+/* -----------------------------------------
+   TABS
+----------------------------------------- */
 
 [data-testid="stTabs"] {
     margin-top: 20px;
 }
 
 [data-testid="stTabs"] button {
-    color: #78899F !important;
     font-family: 'Poppins', sans-serif !important;
-    font-size: 12px !important;
+    font-size: 11px !important;
     font-weight: 600 !important;
+    color: var(--muted) !important;
 }
 
 [data-testid="stTabs"] button[aria-selected="true"] {
-    color: #3978D5 !important;
-    border-bottom-color: #3978D5 !important;
+    color: var(--teal) !important;
 }
 
 [data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-    background: #3978D5 !important;
+    background: var(--teal) !important;
 }
 
-/* =========================================
-   10. DATAFRAMES
-========================================= */
+/* -----------------------------------------
+   DATAFRAME
+----------------------------------------- */
 
 [data-testid="stDataFrame"] {
-    background: #FFFFFF !important;
     border: 1px solid var(--border);
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
 }
 
-/* =========================================
-   11. STREAMLIT DEFAULT TEXT
-========================================= */
+/* -----------------------------------------
+   BUTTONS
+----------------------------------------- */
 
-.stMarkdown p,
-.stMarkdown li {
-    color: var(--text);
+.stButton button {
+    background: var(--teal) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--teal) !important;
+    border-radius: 8px !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
 }
+
+.stButton button:hover {
+    background: var(--teal-dark) !important;
+    border-color: var(--teal-dark) !important;
+}
+
+/* -----------------------------------------
+   ALERTS
+----------------------------------------- */
+
+[data-testid="stAlert"] {
+    border-radius: 9px !important;
+    font-size: 11px !important;
+}
+
+/* -----------------------------------------
+   TYPOGRAPHY
+----------------------------------------- */
 
 h1, h2, h3, h4 {
-    color: var(--primary) !important;
     font-family: 'Poppins', sans-serif !important;
+    color: var(--navy) !important;
 }
 
-p, label, span, button, input {
-    font-family: 'Poppins', sans-serif !important;
+p, label, span, button {
+    font-family: 'Poppins', sans-serif;
 }
 
 [data-testid="stCaptionContainer"] {
     color: var(--muted) !important;
 }
 
-/* =========================================
-   12. BUTTONS
-========================================= */
-
-.stButton button {
-    background: #3978D5 !important;
-    color: #FFFFFF !important;
-    border: none !important;
-    border-radius: 9px !important;
-    font-weight: 600 !important;
-}
-
-.stButton button:hover {
-    background: #2865BD !important;
-    color: #FFFFFF !important;
-}
-
-/* =========================================
-   13. DISCLAIMER & FOOTER
-========================================= */
+/* -----------------------------------------
+   DISCLAIMER & FOOTER
+----------------------------------------- */
 
 .disclaimer {
-    background: #FFF8E8 !important;
-    border: 1px solid #F1E4C5;
-    color: #856D38 !important;
-    border-radius: 13px;
-    padding: 16px 19px;
-    font-size: 10px;
+    border: 1px solid #EEE7D7;
+    background: #FFFCF6;
+    border-radius: 10px;
+    padding: 14px 17px;
+    color: #857653;
+    font-size: 9px;
     line-height: 1.9;
     margin-top: 25px;
 }
 
 .footer {
     text-align: center;
-    color: #9AA7B7 !important;
-    font-size: 10px;
+    color: #A1ACB8;
+    font-size: 9px;
     padding: 25px 0 5px;
 }
 
-/* =========================================
-   14. RESPONSIVE
-========================================= */
+/* -----------------------------------------
+   RESPONSIVE
+----------------------------------------- */
 
 @media (max-width: 768px) {
 
@@ -566,21 +667,20 @@ p, label, span, button, input {
         padding: 1.2rem 1rem 2rem !important;
     }
 
-    .page-title {
-        font-size: 23px !important;
+    .header-title {
+        font-size: 21px;
     }
 
-    .top-header {
+    .header {
         align-items: flex-start;
-        gap: 12px;
-    }
-
-    .system-status {
-        font-size: 9px;
     }
 
     .card {
         padding: 16px;
+    }
+
+    .metric-value {
+        font-size: 21px;
     }
 }
 
@@ -589,47 +689,11 @@ p, label, span, button, input {
 
 
 # =========================================================
-# SIDEBAR
-# =========================================================
-
-with st.sidebar:
-
-    st.markdown("""
-    <div class="sidebar-logo">
-        <div class="logo-icon">🧠</div>
-        <div>
-            <div class="logo-title">BrainCare <span>AI</span></div>
-            <div class="logo-subtitle">SCAN • DETECT • ANALYZE</div>
-        </div>
-    </div>
-
-    <div class="sidebar-label">WORKSPACE</div>
-    """, unsafe_allow_html=True)
-
-    page = st.radio(
-        "Navigation",
-        ["MRI Analysis", "Model Performance", "About"],
-        label_visibility="collapsed"
-    )
-
-    st.markdown("""
-    <div class="sidebar-info">
-        <b>🩺 AI-Powered MRI Analysis</b><br><br>
-        An educational deep learning application
-        for brain MRI image classification.
-        <br><br>
-        <b>Model:</b> ResNet50<br>
-        <b>Input:</b> 224 × 224<br>
-        <b>Classes:</b> 4
-    </div>
-    """, unsafe_allow_html=True)
-
-
-# =========================================================
 # MODEL LOADING
 # =========================================================
 
 def _is_valid_keras_file(path):
+
     return (
         os.path.exists(path)
         and os.path.getsize(path) > 0
@@ -637,7 +701,8 @@ def _is_valid_keras_file(path):
     )
 
 
-@st.cache_resource(show_spinner="Loading AI model...")
+@st.cache_resource(show_spinner="Loading BrainCare AI model...")
+
 def load_model():
 
     if not _is_valid_keras_file(MODEL_LOCAL_PATH):
@@ -652,9 +717,10 @@ def load_model():
         )
 
     if not _is_valid_keras_file(MODEL_LOCAL_PATH):
+
         raise RuntimeError(
             "Could not download a valid model file from Google Drive. "
-            "Check the sharing permissions."
+            "Check sharing permissions."
         )
 
     return tf.keras.models.load_model(
@@ -664,10 +730,17 @@ def load_model():
 
 
 try:
+
     model = load_model()
 
 except Exception as exc:
+
     st.error(f"Model loading failed: {exc}")
+
+    st.info(
+        "Check TensorFlow and Keras versions in requirements.txt."
+    )
+
     st.stop()
 
 
@@ -678,6 +751,7 @@ except Exception as exc:
 def prepare_image(image):
 
     image = ImageOps.exif_transpose(image)
+
     image = image.convert("RGB")
 
     image = image.resize(
@@ -693,117 +767,219 @@ def prepare_image(image):
     return preprocess_input(arr)
 
 
-@st.cache_data(show_spinner=False, max_entries=20)
+@st.cache_data(
+    show_spinner=False,
+    max_entries=20
+)
+
 def predict(image_bytes):
 
-    img = Image.open(io.BytesIO(image_bytes))
+    img = Image.open(
+        io.BytesIO(image_bytes)
+    )
 
-    prediction = model.predict(
+    return model.predict(
         prepare_image(img),
         verbose=0
     )[0]
 
-    return prediction
-
 
 # =========================================================
-# REUSABLE UI
+# REUSABLE COMPONENTS
 # =========================================================
+
+def page_header(title, description):
+
+    st.markdown(f"""
+    <div class="header">
+
+        <div>
+            <h1 class="header-title">{title}</h1>
+
+            <div class="header-description">
+                {description}
+            </div>
+        </div>
+
+        <div class="header-status">
+            ● SYSTEM READY
+        </div>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def section_title(title, description=""):
+
+    st.markdown(f"""
+    <div style="margin-bottom:18px">
+
+        <div class="section-heading">
+            {title}
+        </div>
+
+        <div class="section-description">
+            {description}
+        </div>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+
+def metric_card(label, value, note="Model Evaluation"):
+
+    st.markdown(f"""
+    <div class="metric-card">
+
+        <div class="metric-label">
+            {label}
+        </div>
+
+        <div class="metric-value">
+            {value}
+        </div>
+
+        <div class="metric-note">
+            {note}
+        </div>
+
+    </div>
+    """, unsafe_allow_html=True)
+
 
 def probability_bar(name, value):
 
     percentage = float(value) * 100
 
     st.markdown(f"""
-    <div class="probability-row">
+    <div class="probability-item">
 
         <div class="probability-header">
             <span>{name}</span>
-            <b>{percentage:.2f}%</b>
+            <strong>{percentage:.2f}%</strong>
         </div>
 
         <div class="probability-track">
+
             <div class="probability-fill"
                  style="width:{percentage:.2f}%">
+            </div>
+
+        </div>
+
+    </div>
+    """, unsafe_allow_html=True)
+
+
+# =========================================================
+# SIDEBAR
+# =========================================================
+
+with st.sidebar:
+
+    st.markdown("""
+    <div class="brand">
+
+        <div class="brand-icon">🧠</div>
+
+        <div>
+            <div class="brand-name">
+                BrainCare <span>AI</span>
+            </div>
+
+            <div class="brand-tagline">
+                SCAN • DETECT • ANALYZE
             </div>
         </div>
 
     </div>
+
+    <div class="sidebar-heading">
+        MAIN MENU
+    </div>
     """, unsafe_allow_html=True)
 
+    page = st.radio(
+        "Navigation",
+        [
+            "MRI Analysis",
+            "Model Performance",
+            "About"
+        ],
+        label_visibility="collapsed"
+    )
 
-def metric_card(label, value):
+    st.markdown("""
+    <div class="sidebar-bottom">
 
-    st.markdown(f"""
-    <div class="metric-card">
-        <div class="metric-label">{label}</div>
-        <div class="metric-value">{value}</div>
+        <strong>BrainCare AI</strong><br>
+        AI-Powered MRI Classification<br><br>
+
+        Model: ResNet50<br>
+        Input: 224 × 224 RGB<br>
+        Classes: 4
+
     </div>
     """, unsafe_allow_html=True)
 
 
 # =========================================================
-# HEADER
-# =========================================================
-
-def page_header(title, description):
-
-    st.markdown(f"""
-    <div class="top-header">
-        <div>
-            <h1 class="page-title">{title}</h1>
-            <div class="page-description">{description}</div>
-        </div>
-
-        <div class="system-status">
-            ● AI SYSTEM READY
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
-
-# =========================================================
-# PAGE 1: MRI ANALYSIS
+# MRI ANALYSIS PAGE
 # =========================================================
 
 if page == "MRI Analysis":
 
     page_header(
         "Brain MRI Analysis",
-        "Upload a brain MRI scan and let AI analyze its image patterns."
+        "AI-powered brain MRI image classification."
     )
 
-    st.markdown("""
-    <div class="card">
-        <div class="card-title">🧠 AI Classification</div>
-        <div class="card-subtitle">
-            ResNet50 Deep Learning Model • Four-Class Classification
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+    section_title(
+        "Scan Analysis",
+        "Upload an MRI scan to generate an AI classification result."
+    )
 
-    left, right = st.columns([1.05, 0.95], gap="large")
+    left, right = st.columns(
+        [1, 1],
+        gap="large"
+    )
+
+    # -----------------------------------------
+    # LEFT: UPLOAD & PREVIEW
+    # -----------------------------------------
 
     with left:
 
         st.markdown("""
         <div class="card">
-            <div class="card-title">Upload MRI Scan</div>
-            <div class="card-subtitle">
-                Select a brain MRI image for classification
+
+            <div class="card-heading">
+                Upload MRI Scan
             </div>
-            <div class="upload-hint">
-                <div class="upload-icon">📤</div>
-                <div class="upload-title">Upload your MRI image</div>
-                <div class="upload-text">
-                    Supported formats: JPG, JPEG, PNG
+
+            <div class="card-description">
+                Select an MRI image from your device.
+            </div>
+
+            <div class="upload-area">
+
+                <div class="upload-icon">↑</div>
+
+                <div class="upload-title">
+                    Choose your MRI image
                 </div>
+
+                <div class="upload-description">
+                    JPG, JPEG or PNG
+                </div>
+
             </div>
+
         </div>
         """, unsafe_allow_html=True)
 
         uploaded = st.file_uploader(
-            "Choose MRI image",
+            "Upload MRI",
             type=["jpg", "jpeg", "png"],
             label_visibility="collapsed"
         )
@@ -811,120 +987,181 @@ if page == "MRI Analysis":
         if uploaded:
 
             try:
+
                 image = Image.open(
                     io.BytesIO(uploaded.getvalue())
                 )
-                image = ImageOps.exif_transpose(image).convert("RGB")
+
+                image = ImageOps.exif_transpose(
+                    image
+                ).convert("RGB")
+
+                st.markdown(
+                    '<div class="preview-label">MRI IMAGE PREVIEW</div>',
+                    unsafe_allow_html=True
+                )
 
                 st.image(
                     image,
-                    caption=f"MRI Preview • {image.width} × {image.height} px",
                     width="stretch"
                 )
 
+                st.caption(
+                    f"Image dimensions: {image.width} × {image.height} px"
+                )
+
             except Exception:
+
                 st.error("Invalid image file.")
                 uploaded = None
 
         else:
 
-            st.info("Your MRI preview will appear here after uploading an image.")
+            st.markdown("""
+            <div style="
+                border:1px solid #E9EDF1;
+                border-radius:11px;
+                padding:35px 15px;
+                text-align:center;
+                color:#8996A5;
+                font-size:11px;
+            ">
+                MRI preview will appear here after upload.
+            </div>
+            """, unsafe_allow_html=True)
 
+
+    # -----------------------------------------
+    # RIGHT: ANALYSIS RESULT
+    # -----------------------------------------
 
     with right:
 
         st.markdown("""
         <div class="card">
-            <div class="card-title">Analysis Results</div>
-            <div class="card-subtitle">
-                AI-generated classification and confidence scores
+
+            <div class="card-heading">
+                Analysis Results
             </div>
+
+            <div class="card-description">
+                Classification output from the ResNet50 model.
+            </div>
+
         """, unsafe_allow_html=True)
 
         if uploaded:
 
             try:
-                with st.spinner("Analyzing MRI image..."):
-                    probs = predict(uploaded.getvalue())
+
+                with st.spinner("Analyzing MRI scan..."):
+
+                    probs = predict(
+                        uploaded.getvalue()
+                    )
 
                 if len(probs) != len(CLASS_NAMES):
-                    raise ValueError("Unexpected number of model output classes.")
+                    raise ValueError(
+                        "Unexpected number of output classes."
+                    )
 
                 idx = int(np.argmax(probs))
+
                 cls = CLASS_NAMES[idx]
 
                 title, badge, description = CLASS_INFO[cls]
 
                 status_class = (
-                    "result-normal"
+                    "normal"
                     if cls == "notumor"
-                    else "result-tumor"
+                    else "abnormal"
                 )
 
-                status_icon = "✓" if cls == "notumor" else "!"
-
                 st.markdown(f"""
-                <div class="{status_class}">
-                    {status_icon} {badge.upper()}
+                <div class="result-status {status_class}">
+                    {badge.upper()}
                 </div>
 
-                <div class="result-name">
+                <div class="result-title">
                     {title}
                 </div>
 
                 <div class="result-description">
                     {description}
                 </div>
-                """, unsafe_allow_html=True)
 
-                st.markdown(f"""
-                <div class="confidence-box">
+                <div class="confidence-panel">
+
                     <div class="confidence-label">
                         MODEL CONFIDENCE
                     </div>
+
                     <div class="confidence-value">
                         {probs[idx] * 100:.2f}%
                     </div>
-                </div>
-                """, unsafe_allow_html=True)
 
-                st.markdown("**Class Probability Distribution**")
+                </div>
+
+                <div class="card-heading">
+                    Class Probability Distribution
+                </div>
+
+                <div class="card-description">
+                    Prediction scores for all four classes.
+                </div>
+
+                """, unsafe_allow_html=True)
 
                 for i in np.argsort(probs)[::-1]:
 
                     probability_bar(
-                        CLASS_NAMES[i].replace("_", " ").title(),
+                        CLASS_NAMES[i].replace(
+                            "_", " "
+                        ).title(),
                         probs[i]
                     )
 
             except Exception as exc:
-                st.error(f"Analysis failed: {exc}")
+
+                st.error(
+                    f"Analysis failed: {exc}"
+                )
 
         else:
 
             st.markdown("""
             <div style="
-                background:#F5F8FC;
-                border-radius:14px;
-                padding:55px 15px;
                 text-align:center;
+                padding:65px 15px;
+                border:1px solid #EDF0F3;
+                border-radius:10px;
+                background:#FAFBFC;
                 margin-top:15px;
             ">
-                <div style="font-size:38px;">🔬</div>
+
                 <div style="
-                    color:#142B4A;
-                    font-weight:700;
-                    margin-top:12px;
+                    font-size:32px;
+                    margin-bottom:15px;
                 ">
-                    Waiting for MRI Scan
+                    ◎
                 </div>
+
                 <div style="
-                    color:#8291A5;
-                    font-size:11px;
+                    color:#172B45;
+                    font-size:13px;
+                    font-weight:600;
+                ">
+                    Awaiting MRI Scan
+                </div>
+
+                <div style="
+                    color:#8996A5;
+                    font-size:10px;
                     margin-top:7px;
                 ">
-                    Upload an image to start AI classification
+                    Upload an image to begin analysis.
                 </div>
+
             </div>
             """, unsafe_allow_html=True)
 
@@ -932,43 +1169,57 @@ if page == "MRI Analysis":
 
 
 # =========================================================
-# PAGE 2: MODEL PERFORMANCE
+# MODEL PERFORMANCE PAGE
 # =========================================================
 
 elif page == "Model Performance":
 
     page_header(
         "Model Performance",
-        "Evaluation results and comparison of deep learning architectures."
+        "Evaluation and comparison of the trained deep learning models."
     )
 
-    c1, c2, c3 = st.columns(3, gap="medium")
+    section_title(
+        "Performance Overview",
+        "ResNet50 evaluation results on the held-out test dataset."
+    )
+
+    c1, c2, c3 = st.columns(
+        3,
+        gap="medium"
+    )
 
     with c1:
-        metric_card("TEST ACCURACY", "95.90%")
+        metric_card(
+            "TEST ACCURACY",
+            "95.90%"
+        )
 
     with c2:
-        metric_card("MACRO F1-SCORE", "0.9579")
+        metric_card(
+            "MACRO F1-SCORE",
+            "0.9579"
+        )
 
     with c3:
-        metric_card("TEST LOSS", "0.3566")
+        metric_card(
+            "TEST LOSS",
+            "0.3566"
+        )
 
     st.markdown("<br>", unsafe_allow_html=True)
 
     tab1, tab2 = st.tabs([
-        "🏆 Architecture Benchmark",
-        "📊 Class-wise Performance"
+        "Architecture Benchmark",
+        "Class-wise Metrics"
     ])
 
     with tab1:
 
-        st.markdown("""
-        <div class="card">
-            <div class="card-title">Model Comparison</div>
-            <div class="card-subtitle">
-                Performance comparison on the test dataset
-            </div>
-        """, unsafe_allow_html=True)
+        section_title(
+            "Model Architecture Comparison",
+            "Comparison of all evaluated models on the test dataset."
+        )
 
         st.dataframe(
             BENCHMARK,
@@ -976,21 +1227,21 @@ elif page == "Model Performance":
             hide_index=True
         )
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
     with tab2:
 
-        st.markdown("""
-        <div class="card">
-            <div class="card-title">ResNet50 Classification Metrics</div>
-            <div class="card-subtitle">
-                Precision, Recall, F1-score and sample support
-            </div>
-        """, unsafe_allow_html=True)
+        section_title(
+            "ResNet50 Classification Metrics",
+            "Detailed precision, recall, F1-score and support."
+        )
 
         display_metrics = METRICS.copy()
 
-        for col in ["Precision", "Recall", "F1-Score"]:
+        for col in [
+            "Precision",
+            "Recall",
+            "F1-Score"
+        ]:
+
             display_metrics[col] = display_metrics[col].map(
                 lambda x: f"{x * 100:.2f}%"
             )
@@ -1001,43 +1252,60 @@ elif page == "Model Performance":
             hide_index=True
         )
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
 
 # =========================================================
-# PAGE 3: ABOUT
+# ABOUT PAGE
 # =========================================================
 
 elif page == "About":
 
     page_header(
         "About BrainCare AI",
-        "Understanding the technology behind the application."
+        "Project overview and technical information."
+    )
+
+    section_title(
+        "Project Overview",
+        "An educational AI application for brain MRI classification."
     )
 
     st.markdown("""
     <div class="card">
-        <div class="card-title">🧠 Project Overview</div>
-        <p class="result-description">
-            BrainCare AI is an educational deep learning application
-            designed to classify brain MRI images into four categories
-            using a fine-tuned ResNet50 architecture.
-        </p>
+
+        <div class="card-heading">
+            About the Project
+        </div>
+
+        <div class="result-description">
+            BrainCare AI is a deep learning application that classifies
+            brain MRI images into four categories using a fine-tuned
+            ResNet50 architecture.
+        </div>
+
     </div>
 
     <div class="card">
-        <div class="card-title">AI Model Architecture</div>
-        <p class="result-description">
-            The deployed model is based on ResNet50, a convolutional
-            neural network architecture that uses residual connections
-            to learn complex image representations.
-        </p>
-        <br>
-        <b>Input Size:</b> 224 × 224 RGB<br>
-        <b>Architecture:</b> ResNet50<br>
-        <b>Output Classes:</b> 4<br>
-        <b>Test Accuracy:</b> 95.90%
+
+        <div class="card-heading">
+            Model Architecture
+        </div>
+
+        <div class="result-description">
+
+            <b>Architecture:</b> ResNet50<br><br>
+
+            <b>Input Dimensions:</b> 224 × 224 RGB<br><br>
+
+            <b>Output Classes:</b> 4<br><br>
+
+            <b>Test Accuracy:</b> 95.90%<br><br>
+
+            <b>Macro F1-Score:</b> 0.9579
+
+        </div>
+
     </div>
+
     """, unsafe_allow_html=True)
 
 
@@ -1047,14 +1315,20 @@ elif page == "About":
 
 st.markdown("""
 <div class="disclaimer">
-    ⚠️ <b>Medical Disclaimer:</b>
+
+    <b>Medical Disclaimer</b><br>
+
     BrainCare AI is developed for educational and research
     demonstration purposes only. Its predictions are not a medical
     diagnosis and must not replace professional medical evaluation,
     radiological interpretation, or clinical advice.
+
 </div>
 
 <div class="footer">
-    BrainCare AI © 2026 • Deep Learning MRI Classification • Powered by ResNet50
+
+    BrainCare AI © 2026<br>
+    Deep Learning MRI Classification • Powered by ResNet50
+
 </div>
 """, unsafe_allow_html=True)
