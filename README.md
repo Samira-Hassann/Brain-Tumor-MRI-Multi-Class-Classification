@@ -11,8 +11,8 @@ The final deployed model (**ResNet50**) was selected after data quality auditing
 | Resource | Link |
 | :--- | :--- |
 | 📓 Kaggle Notebook | [View Notebook](https://www.kaggle.com/code/samoura/brain-tumor-mri-multi-class-classification) |
-| 🌐 Live Demo | [Try the App](<your-streamlit-app-url>) |
-| 📦 Trained Model (`ResNet50_best.keras`) | [Google Drive Link](https://drive.google.com/file/d/1PMZpiT6D1Pk0a-Em4ZlCkWGe_dT6pMz5/view?usp=sharing) |
+| 🌐 Live Demo | [Try the App](https://brain-tumor-mri-multi-class-classification.streamlit.app/) |
+| 📦 Trained Model (`ResNet50_best.keras`) | [Google Drive Link](https://drive.google.com/file/d/1YGD7e-MkYiSZbwtVMMOTzIXa4FyZqcrq/view?usp=sharing) |
 
 ---
 
