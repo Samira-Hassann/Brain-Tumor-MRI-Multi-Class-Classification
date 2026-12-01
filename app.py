@@ -468,50 +468,6 @@ st.markdown(
     button[data-baseweb="tab"] p, button[role="tab"] p { color: #4C1D95; font-size: 0.95rem; }
     button[role="tab"][aria-selected="true"] p { color: #7C3AED !important; }
     div[data-baseweb="tab-highlight"] { background: #7C3AED !important; }
-
-    /* ===== Purple gradient theme (delete this block to return to light) ===== */
-    :root, .stApp { color-scheme: dark; }
-    .stApp {
-        background: linear-gradient(135deg, #3B0764 0%, #6B21A8 50%, #9D174D 100%) fixed;
-        color: #FFFFFF;
-    }
-    section[data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #4C1D95 0%, #6B21A8 100%) !important;
-        border-right: 1px solid rgba(255, 255, 255, 0.22) !important;
-    }
-    h1, h2, h3, h4, p, li, label, strong,
-    [data-testid="stSidebar"] h3, [data-testid="stSidebar"] strong,
-    [data-testid="stHeader"] *, [data-testid="stHeading"] *,
-    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
-    [data-testid="stImageCaption"],
-    div[data-testid="stMetric"] label, div[data-testid="stMetric"] label p,
-    div[data-testid="stMetric"] [data-testid="stMetricValue"],
-    .bc-hero h1, .bc-hero p, .res-title, .res-desc, .p-head, .bc-note {
-        color: #FFFFFF !important;
-    }
-    .bc-hero h1 span, .res-conf { color: #F9A8D4 !important; }
-    .bc-hero, .st-key-card_upload, .st-key-card_result, div[data-testid="stMetric"],
-    .bc-note, .bc-info, .res-box, .bc-table, [data-testid="stFileUploaderDropzone"] {
-        background: rgba(255, 255, 255, 0.11) !important;
-        border-color: rgba(255, 255, 255, 0.28) !important;
-        box-shadow: 0 12px 28px rgba(76, 29, 149, 0.35);
-    }
-    .bc-info, [data-testid="stFileUploader"] * { color: #FFFFFF !important; }
-    [data-testid="stFileUploader"] button {
-        background: #7E22CE !important;
-        border-color: #E9D5FF !important;
-    }
-    .bc-tag { background: #FCE7F3; color: #6B21A8 !important; }
-    .p-track { background: rgba(255, 255, 255, 0.22); }
-    .p-fill { background: linear-gradient(90deg, #E9D5FF, #F472B6); }
-    .bc-table th { background: rgba(255, 255, 255, 0.20); }
-    .bc-table td { color: #FFFFFF; border-top-color: rgba(255, 255, 255, 0.20) !important; }
-    .bc-table tbody tr, .bc-table tbody tr:nth-child(even) { background: transparent; }
-    .bc-table tbody tr.best { background: #FCE7F3; }
-    .bc-table tbody tr.best td { color: #4C1D95; }
-    button[data-baseweb="tab"] p, button[role="tab"] p { color: #E9D5FF !important; }
-    button[role="tab"][aria-selected="true"] p { color: #FFFFFF !important; }
-    div[data-baseweb="tab-highlight"] { background: #F9A8D4 !important; }
     </style>
     """,
     unsafe_allow_html=True,
