@@ -71,7 +71,7 @@ METRICS = pd.DataFrame([
 ])
 
 # ---------------------------------------------------------
-# 3D Dark & Neon-Blue Styling
+# 3D Brain & Deep Dark UI Styling
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -134,15 +134,15 @@ st.markdown(
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 24px;
-        background: linear-gradient(125deg, #0d1f3c 0%, #132e5c 50%, #0a1930 100%);
-        border: 1px solid rgba(125, 211, 252, 0.28);
+        gap: 28px;
+        background: linear-gradient(125deg, #0d1f3c 0%, #132e5c 52%, #091830 100%);
+        border: 1px solid rgba(125, 211, 252, 0.30);
         border-radius: 26px;
-        padding: 32px 36px;
+        padding: 32px 38px;
         margin-bottom: 24px;
         box-shadow:
             0 24px 50px rgba(0, 0, 0, 0.65),
-            0 0 0 1px rgba(56, 189, 248, 0.1),
+            0 0 0 1px rgba(56, 189, 248, 0.12),
             inset 0 1px 1px rgba(255, 255, 255, 0.18);
         overflow: hidden;
     }
@@ -183,52 +183,122 @@ st.markdown(
         line-height: 1.6;
     }
 
-    /* Interactive CSS 3D Brain Cube / Core */
-    .scene-3d {
-        width: 128px;
-        height: 128px;
-        perspective: 700px;
+    /* 3D Layered Brain Stage */
+    .brain-stage-3d {
+        position: relative;
+        width: 170px;
+        height: 150px;
+        perspective: 900px;
         flex-shrink: 0;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    @keyframes spin3d {
-        0% { transform: rotateX(18deg) rotateY(0deg); }
-        50% { transform: rotateX(-14deg) rotateY(180deg); }
-        100% { transform: rotateX(18deg) rotateY(360deg); }
-    }
-
-    .cube-3d {
-        width: 84px;
-        height: 84px;
-        position: relative;
-        transform-style: preserve-3d;
-        animation: spin3d 12s linear infinite;
-    }
-
-    .face-3d {
+    .brain-glow-floor {
         position: absolute;
-        width: 84px;
-        height: 84px;
-        border-radius: 18px;
-        background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(37, 99, 235, 0.14));
-        border: 1.5px solid rgba(125, 211, 252, 0.65);
-        box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 2rem;
-        backdrop-filter: blur(4px);
+        bottom: 6px;
+        width: 126px;
+        height: 24px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(37, 99, 235, 0.15) 55%, transparent 75%);
+        filter: blur(5px);
+        animation: pulseFloor 3.5s ease-in-out infinite;
     }
 
-    .face-front  { transform: translateZ(42px); }
-    .face-back   { transform: rotateY(180deg) translateZ(42px); }
-    .face-right  { transform: rotateY(90deg) translateZ(42px); }
-    .face-left   { transform: rotateY(-90deg) translateZ(42px); }
-    .face-top    { transform: rotateX(90deg) translateZ(42px); }
-    .face-bottom { transform: rotateX(-90deg) translateZ(42px); }
+    @keyframes pulseFloor {
+        0%, 100% { transform: scale(0.95); opacity: 0.75; }
+        50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes floatTilt3d {
+        0%   { transform: rotateY(-22deg) rotateX(10deg) translateY(0px); }
+        50%  { transform: rotateY(22deg) rotateX(-8deg) translateY(-6px); }
+        100% { transform: rotateY(-22deg) rotateX(10deg) translateY(0px); }
+    }
+
+    .brain-assembly-3d {
+        position: relative;
+        width: 136px;
+        height: 112px;
+        transform-style: preserve-3d;
+        animation: floatTilt3d 6.5s ease-in-out infinite;
+    }
+
+    .brain-lobe {
+        position: absolute;
+        top: 6px;
+        width: 66px;
+        height: 82px;
+        border-radius: 46% 46% 38% 42%;
+        background:
+            radial-gradient(circle at 30% 25%, rgba(186, 230, 253, 0.75), rgba(56, 189, 248, 0.35) 45%, rgba(29, 78, 216, 0.55) 100%);
+        border: 1.5px solid rgba(186, 230, 253, 0.75);
+        box-shadow:
+            0 12px 24px rgba(2, 132, 199, 0.45),
+            inset 0 3px 10px rgba(255, 255, 255, 0.45),
+            inset -6px -8px 14px rgba(15, 23, 42, 0.65);
+        overflow: hidden;
+    }
+
+    .brain-lobe::before {
+        content: "";
+        position: absolute;
+        inset: 8px;
+        border-radius: 42%;
+        background: repeating-radial-gradient(
+            circle at 40% 40%,
+            rgba(255, 255, 255, 0.22) 0px,
+            rgba(255, 255, 255, 0.22) 3px,
+            transparent 3px,
+            transparent 9px
+        );
+        opacity: 0.75;
+    }
+
+    .lobe-left {
+        left: 4px;
+        transform: translateZ(16px) rotateY(14deg) rotateZ(-6deg);
+    }
+
+    .lobe-right {
+        right: 4px;
+        transform: translateZ(10px) rotateY(-14deg) rotateZ(6deg) scaleX(-1);
+        background:
+            radial-gradient(circle at 30% 25%, rgba(199, 210, 254, 0.72), rgba(99, 102, 241, 0.38) 48%, rgba(30, 58, 138, 0.6) 100%);
+    }
+
+    .cerebellum-3d {
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        width: 56px;
+        height: 26px;
+        border-radius: 14px 14px 22px 22px;
+        background: linear-gradient(145deg, rgba(125, 211, 252, 0.45), rgba(30, 64, 175, 0.65));
+        border: 1px solid rgba(147, 197, 253, 0.6);
+        transform: translateX(-50%) translateZ(4px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.45);
+    }
+
+    .scan-ring-3d {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 154px;
+        height: 54px;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(125, 211, 252, 0.65);
+        transform: translate(-50%, -48%) rotateX(72deg) rotateZ(0deg);
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+        animation: ringSpin 8s linear infinite;
+        pointer-events: none;
+    }
+
+    @keyframes ringSpin {
+        0%   { transform: translate(-50%, -48%) rotateX(72deg) rotateZ(0deg); }
+        100% { transform: translate(-50%, -48%) rotateX(72deg) rotateZ(360deg); }
+    }
 
     /* Elevated 3D Cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
@@ -418,7 +488,7 @@ with st.sidebar:
     )
 
 # ---------------------------------------------------------
-# Full-Width 3D Header
+# Full-Width 3D Brain Header
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -431,14 +501,13 @@ st.markdown(
                 <strong>Pituitary Tumor</strong>, or <strong>No Tumor</strong> with real-time probability scores.
             </p>
         </div>
-        <div class="scene-3d" aria-hidden="true">
-            <div class="cube-3d">
-                <div class="face-3d face-front">🧠</div>
-                <div class="face-3d face-back">🔬</div>
-                <div class="face-3d face-right">⚡</div>
-                <div class="face-3d face-left">📊</div>
-                <div class="face-3d face-top">✨</div>
-                <div class="face-3d face-bottom">🩺</div>
+        <div class="brain-stage-3d" aria-hidden="true">
+            <div class="brain-glow-floor"></div>
+            <div class="scan-ring-3d"></div>
+            <div class="brain-assembly-3d">
+                <div class="brain-lobe lobe-left"></div>
+                <div class="brain-lobe lobe-right"></div>
+                <div class="cerebellum-3d"></div>
             </div>
         </div>
     </div>
