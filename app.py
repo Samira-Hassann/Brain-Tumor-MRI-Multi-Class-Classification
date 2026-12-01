@@ -152,76 +152,22 @@ BRAIN_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210">
 # ---------------------------------------------------------
 # Table Styling
 # ---------------------------------------------------------
-def style_table(df: pd.DataFrame, highlight_first: bool = False):
-    """Apply a consistent dark navy / cyan style to Streamlit tables."""
-
-    def row_style(row):
-        if highlight_first and row.name == 0:
-            background = "#DBEAFE"
-            foreground = "#1D4ED8"
-            weight = "700"
-        elif row.name % 2 == 0:
-            background = "#FFFFFF"
-            foreground = "#1E3A8A"
-            weight = "500"
-        else:
-            background = "#F0F9FF"
-            foreground = "#1E3A8A"
-            weight = "500"
-
-        return [
-            (
-                f"background-color: {background}; "
-                f"color: {foreground}; "
-                f"font-weight: {weight}; "
-                "border-bottom: 1px solid #BFDBFE;"
-            )
-            for _ in row
-        ]
-
-    table_styles = [
-        {
-            "selector": "th",
-            "props": [
-                ("background-color", "#2563EB"),
-                ("color", "#FFFFFF"),
-                ("font-weight", "700"),
-                ("font-size", "13px"),
-                ("padding", "13px 12px"),
-                ("border-bottom", "2px solid #1D4ED8"),
-                ("text-align", "center"),
-            ],
-        },
-        {
-            "selector": "td",
-            "props": [
-                ("padding", "12px"),
-                ("font-size", "12px"),
-                ("text-align", "center"),
-            ],
-        },
-        {
-            "selector": "table",
-            "props": [
-                ("border-collapse", "separate"),
-                ("border-spacing", "0"),
-                ("border-radius", "10px"),
-                ("overflow", "hidden"),
-                ("border", "1px solid #BFDBFE"),
-                ("width", "100%"),
-            ],
-        },
-    ]
-
+def html_table(df: pd.DataFrame, highlight_first: bool = False) -> str:
+    """Build a table that matches the app palette."""
+    decimals = {"Test Loss", "Macro F1", "Precision", "Recall", "F1-Score"}
+    head = "".join(f"<th>{col}</th>" for col in df.columns)
+    rows = ""
+    for i, record in enumerate(df.to_dict("records")):
+        cells = "".join(
+            f"<td>{value:.4f}</td>" if col in decimals else f"<td>{value}</td>"
+            for col, value in record.items()
+        )
+        css_class = ' class="best"' if highlight_first and i == 0 else ""
+        rows += f"<tr{css_class}>{cells}</tr>"
     return (
-        df.style
-        .apply(row_style, axis=1)
-        .set_table_styles(table_styles)
-        .format({
-            col: "{:.4f}"
-            for col in ["Test Loss", "Macro F1", "Precision", "Recall", "F1-Score"]
-            if col in df.columns
-        })
+        '<div class="bc-table"><table>'
+        f"<thead><tr>{head}</tr></thead><tbody>{rows}</tbody>"
+        "</table></div>"
     )
 
 
@@ -238,8 +184,8 @@ st.markdown(
     }
 
     .stApp {
-        background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 55%, #EFF6FF 100%);
-        color: #1E3A8A;
+        background: linear-gradient(180deg, #FAF5FF 0%, #FFFFFF 55%, #FAF5FF 100%);
+        color: #3B0764;
     }
 
     .block-container {
@@ -250,8 +196,8 @@ st.markdown(
 
     /* Clean Sidebar */
     section[data-testid="stSidebar"] {
-        background-color: #E0F2FE !important;
-        border-right: 1px solid #BAE6FD !important;
+        background-color: #F5EBFF !important;
+        border-right: 1px solid #E9D5FF !important;
     }
 
     /* Wide Hero Header */
@@ -260,19 +206,19 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         gap: 24px;
-        background: linear-gradient(120deg, #DBEAFE 0%, #E0F2FE 55%, #F3E8FF 100%);
-        border: 1px solid #BFDBFE;
+        background: linear-gradient(120deg, #F3E8FF 0%, #FAF5FF 50%, #FCE7F3 100%);
+        border: 1px solid #E9D5FF;
         border-radius: 22px;
         padding: 28px 34px;
         margin-bottom: 22px;
-        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.14);
+        box-shadow: 0 14px 30px rgba(124, 58, 237, 0.14);
     }
 
     .bc-tag {
         display: inline-block;
-        background: rgba(56, 189, 248, 0.16);
-        color: #0369A1;
-        border: 1px solid rgba(56, 189, 248, 0.35);
+        background: #FCE7F3;
+        color: #6B21A8;
+        border: 1px solid #F9A8D4;
         padding: 4px 12px;
         border-radius: 999px;
         font-size: 0.76rem;
@@ -285,17 +231,17 @@ st.markdown(
         margin: 0;
         font-size: 2.35rem;
         font-weight: 800;
-        color: #1E3A8A;
+        color: #3B0764;
         line-height: 1.15;
     }
 
     .bc-hero h1 span {
-        color: #2563EB;
+        color: #6D28D9;
     }
 
     .bc-hero p {
         margin: 8px 0 0;
-        color: #1D4E89;
+        color: #4C1D95;
         font-size: 0.96rem;
         max-width: 680px;
         line-height: 1.55;
@@ -323,12 +269,12 @@ st.markdown(
 
     /* Cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        border-color: #BFDBFE !important;
+        border-color: #E9D5FF !important;
         border-radius: 18px !important;
     }
 
     .res-box {
-        background: #EFF6FF;
+        background: #FAF5FF;
         border: 1px solid rgba(125, 211, 252, 0.2);
         border-radius: 14px;
         padding: 14px 16px;
@@ -346,18 +292,18 @@ st.markdown(
         margin: 0;
         font-size: 1.32rem;
         font-weight: 800;
-        color: #1E3A8A;
+        color: #3B0764;
     }
 
     .res-conf {
         margin-top: 4px;
         font-size: 1rem;
         font-weight: 700;
-        color: #2563EB;
+        color: #6D28D9;
     }
 
     .res-desc {
-        color: #1D4E89;
+        color: #4C1D95;
         font-size: 0.88rem;
         line-height: 1.55;
         margin-bottom: 14px;
@@ -392,90 +338,86 @@ st.markdown(
         justify-content: space-between;
         font-size: 0.84rem;
         font-weight: 600;
-        color: #1E3A8A;
+        color: #3B0764;
         margin-bottom: 4px;
     }
 
     .p-track {
         width: 100%;
         height: 8px;
-        background: #DBEAFE;
+        background: #F3E8FF;
         border-radius: 999px;
         overflow: hidden;
     }
 
     .p-fill {
         height: 100%;
-        background: linear-gradient(90deg, #2563eb, #38bdf8);
+        background: linear-gradient(90deg, #7C3AED, #EC4899);
         border-radius: 999px;
     }
 
     div[data-testid="stMetric"] {
         background: #FFFFFF;
-        border: 1px solid #BFDBFE;
+        border: 1px solid #E9D5FF;
         border-radius: 16px;
         padding: 14px 18px;
     }
 
     div[data-testid="stMetric"] label {
-        color: #2563EB !important;
+        color: #6D28D9 !important;
     }
 
     div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-        color: #1E3A8A !important;
+        color: #3B0764 !important;
         font-weight: 800 !important;
     }
 
-    /* Tables */
-    .bc-table { overflow-x: auto; margin-bottom: 8px; }
-
     /* Streamlit built-in widgets */
     header[data-testid="stHeader"] { background: transparent !important; }
-    h1, h2, h3, h4, p, li, label, [data-testid="stSidebar"] strong { color: #1E3A8A; }
+    h1, h2, h3, h4, p, li, label, [data-testid="stSidebar"] strong { color: #3B0764; }
     [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
-    [data-testid="stImageCaption"] { color: #2563EB !important; opacity: 1 !important; }
-    hr { border-color: #BFDBFE !important; }
+    [data-testid="stImageCaption"] { color: #6D28D9 !important; opacity: 1 !important; }
+    hr { border-color: #E9D5FF !important; }
     [data-testid="stFileUploaderDropzone"] {
-        background: #EFF6FF !important;
-        border: 2px dashed #60A5FA !important;
+        background: #FAF5FF !important;
+        border: 2px dashed #A855F7 !important;
     }
-    [data-testid="stFileUploader"] * { color: #1D4ED8 !important; }
+    [data-testid="stFileUploader"] * { color: #4C1D95 !important; }
     [data-testid="stFileUploader"] button {
         background: #FFFFFF !important;
-        border-color: #60A5FA !important;
+        border-color: #A855F7 !important;
     }
-    button[data-baseweb="tab"] p { color: #2563EB; font-weight: 700; }
-    div[data-baseweb="tab-border"] { background: #BFDBFE !important; }
+    button[data-baseweb="tab"] p { color: #6D28D9; font-weight: 700; }
+    div[data-baseweb="tab-border"] { background: #E9D5FF !important; }
 
     /* Force light colours even if Streamlit is in dark mode */
     :root, .stApp { color-scheme: light; }
     [data-testid="stSidebar"] h3, [data-testid="stHeader"] *, [data-testid="stHeading"] * {
-        color: #1E3A8A !important;
+        color: #3B0764 !important;
     }
     .st-key-card_upload, .st-key-card_result {
         background: #FFFFFF !important;
-        border: 1px solid #BFDBFE !important;
+        border: 1px solid #E9D5FF !important;
         border-radius: 18px !important;
     }
     .bc-info {
-        background: #EFF6FF;
-        border: 1px solid #BFDBFE;
+        background: #FAF5FF;
+        border: 1px solid #E9D5FF;
         border-radius: 12px;
         padding: 14px 16px;
         margin-bottom: 12px;
-        color: #1D4ED8;
+        color: #4C1D95;
     }
-    .bc-table table { width: 100%; }
 
     .bc-note {
         text-align: center;
-        color: #2563EB;
+        color: #6D28D9;
         font-size: 0.82rem;
         margin-top: 22px;
         padding: 12px;
         border-radius: 12px;
         background: #FFFFFF;
-        border: 1px solid #BFDBFE;
+        border: 1px solid #E9D5FF;
     }
 
     @media (max-width: 820px) {
@@ -484,6 +426,48 @@ st.markdown(
             text-align: center;
         }
     }
+
+    /* Table */
+    .bc-table {
+        overflow-x: auto;
+        background: #FFFFFF;
+        border: 1px solid #E9D5FF;
+        border-radius: 16px;
+        box-shadow: 0 10px 24px rgba(124, 58, 237, 0.10);
+    }
+    .bc-table table { width: 100%; margin: 0; border-collapse: collapse; border: none; }
+    .bc-table th, .bc-table td {
+        border: none !important;
+        padding: 14px 16px;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .bc-table th {
+        background: #6D28D9;
+        color: #FFFFFF;
+        font-size: 0.9rem;
+        font-weight: 700;
+    }
+    .bc-table td {
+        color: #3B0764;
+        font-size: 0.92rem;
+        font-weight: 500;
+        border-top: 1px solid #E9D5FF !important;
+    }
+    .bc-table tbody tr { border: none; background: #FFFFFF; }
+    .bc-table tbody tr:nth-child(even) { background: #FAF5FF; }
+    .bc-table tbody tr.best { background: #FCE7F3; }
+    .bc-table tbody tr.best td { font-weight: 800; }
+    .bc-table td:first-child, .bc-table th:first-child { text-align: left; }
+
+    /* Readability */
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+    [data-testid="stImageCaption"] { color: #4C1D95 !important; font-size: 0.9rem !important; }
+    div[data-testid="stMetric"] label, div[data-testid="stMetric"] label p { color: #4C1D95 !important; }
+    .bc-note { color: #4C1D95; font-size: 0.9rem; }
+    button[data-baseweb="tab"] p, button[role="tab"] p { color: #4C1D95; font-size: 0.95rem; }
+    button[role="tab"][aria-selected="true"] p { color: #7C3AED !important; }
+    div[data-baseweb="tab-highlight"] { background: #7C3AED !important; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -707,23 +691,13 @@ with tab1:
     st.caption(
         "Comparison of the evaluated architectures on the test dataset."
     )
-    st.markdown(
-        '<div class="bc-table">'
-        + style_table(BENCHMARK, highlight_first=True).hide(axis="index").to_html()
-        + "</div>",
-        unsafe_allow_html=True,
-    )
+    st.markdown(html_table(BENCHMARK, highlight_first=True), unsafe_allow_html=True)
 
 with tab2:
     st.caption(
         "Per-class precision, recall, F1-score, and support."
     )
-    st.markdown(
-        '<div class="bc-table">'
-        + style_table(METRICS).hide(axis="index").to_html()
-        + "</div>",
-        unsafe_allow_html=True,
-    )
+    st.markdown(html_table(METRICS), unsafe_allow_html=True)
 
 
 # ---------------------------------------------------------
