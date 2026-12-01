@@ -34,17 +34,17 @@ CLASS_NAMES = ["glioma", "meningioma", "notumor", "pituitary"]
 
 CLASS_INFO = {
     "glioma": (
-        "Glioma",
+        "Glioma Tumor",
         "Tumor Detected",
         "A tumor that occurs in the brain and spinal cord, originating from glial cells.",
     ),
     "meningioma": (
-        "Meningioma",
+        "Meningioma Tumor",
         "Tumor Detected",
         "A typically slow-growing tumor arising from the meninges, the membranes surrounding the brain and spinal cord.",
     ),
     "notumor": (
-        "No Tumor",
+        "No Tumor (Normal)",
         "Normal Scan",
         "No distinct brain tumor pattern detected in the MRI scan.",
     ),
@@ -70,7 +70,7 @@ METRICS = pd.DataFrame([
 ])
 
 # ---------------------------------------------------------
-# Clean Medical UI Styling
+# Sleek Dark UI Styling
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -79,235 +79,197 @@ st.markdown(
 
     html, body, [class*="css"] {
         font-family: 'Plus Jakarta Sans', sans-serif;
-        color: #1e293b;
+        color: #f1f5f9;
     }
 
     .stApp {
-        background: linear-gradient(180deg, #dcebfa 0%, #eef5fc 26%, #f5f9fe 100%);
+        background: radial-gradient(circle at 50% -10%, #13294b 0%, #070e1a 55%, #050a12 100%);
     }
 
     .block-container {
-        max-width: 1120px;
-        padding-top: 1.4rem;
-        padding-bottom: 2.5rem;
+        max-width: 1080px;
+        padding-top: 2rem;
+        padding-bottom: 3rem;
     }
 
-    /* Header bar */
-    .bc-header {
+    /* Hero header */
+    .hero-wrap {
+        text-align: center;
+        padding: 12px 16px 26px 16px;
+    }
+
+    .hero-badge {
+        display: inline-block;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.28);
+        color: #7dd3fc;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 5px 14px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+        letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin: 0 auto 10px auto;
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+    }
+
+    .hero-title span {
+        color: #38bdf8;
+    }
+
+    .hero-sub {
+        color: #94a3b8;
+        font-size: 0.98rem;
+        max-width: 640px;
+        margin: 0 auto;
+        line-height: 1.6;
+    }
+
+    /* Dark cards */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        background: rgba(13, 23, 42, 0.82) !important;
+        border: 1px solid rgba(148, 163, 184, 0.16) !important;
+        border-radius: 20px !important;
+        padding: 18px 20px !important;
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45) !important;
+    }
+
+    /* File uploader dark polish */
+    [data-testid="stFileUploaderDropzone"] {
+        background: rgba(15, 29, 54, 0.75) !important;
+        border: 1px dashed rgba(56, 189, 248, 0.35) !important;
+        border-radius: 14px !important;
+    }
+
+    .card-head {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-bottom: 12px;
+    }
+
+    .pred-banner {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 10px 6px 22px 6px;
-        flex-wrap: wrap;
         gap: 12px;
-    }
-
-    .bc-brand {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .bc-logo-box {
-        width: 46px;
-        height: 46px;
+        background: rgba(15, 29, 54, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.16);
         border-radius: 14px;
-        background: #ffffff;
-        border: 1px solid #bfdbfe;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.5rem;
-        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.10);
-    }
-
-    .bc-title {
-        margin: 0;
-        font-size: 1.65rem;
-        font-weight: 800;
-        color: #173a7a;
-        line-height: 1.1;
-    }
-
-    .bc-title span {
-        color: #2563eb;
-    }
-
-    .bc-sub {
-        margin: 3px 0 0 0;
-        font-size: 0.82rem;
-        color: #475569;
-        font-weight: 500;
-    }
-
-    .bc-tagline {
-        font-size: 0.92rem;
-        font-weight: 600;
-        color: #2b547e;
-    }
-
-    /* Cards */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: #ffffff !important;
-        border: 1px solid #dbeafe !important;
-        border-radius: 22px !important;
-        padding: 16px 18px !important;
-        box-shadow: 0 10px 28px rgba(23, 58, 122, 0.06) !important;
-    }
-
-    .card-pill-title {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: #eff6ff;
-        color: #1d4ed8;
-        font-size: 0.84rem;
-        font-weight: 700;
-        padding: 6px 14px;
-        border-radius: 999px;
+        padding: 14px 16px;
         margin-bottom: 14px;
     }
 
-    .diag-row {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        background: #f0f7ff;
-        border: 1px solid #dbeafe;
-        border-radius: 16px;
-        padding: 12px 16px;
-        margin-bottom: 14px;
-    }
-
-    .diag-badge-icon {
-        width: 42px;
-        height: 42px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.15rem;
+    .pred-title {
+        font-size: 1.3rem;
         font-weight: 800;
-        flex-shrink: 0;
-    }
-
-    .diag-badge-icon.ok {
-        background: #dcfce7;
-        color: #15803d;
-    }
-
-    .diag-badge-icon.warn {
-        background: #dbeafe;
-        color: #1d4ed8;
-    }
-
-    .diag-main-name {
-        font-size: 1.35rem;
-        font-weight: 800;
-        color: #0f172a;
+        color: #ffffff;
         margin: 0;
-        line-height: 1.2;
     }
 
-    .diag-status-text {
-        font-size: 0.78rem;
-        font-weight: 700;
-        margin-top: 2px;
-    }
-
-    .diag-status-text.ok {
-        color: #15803d;
-    }
-
-    .diag-status-text.warn {
-        color: #b91c1c;
-    }
-
-    .conf-line {
-        display: flex;
-        align-items: baseline;
-        gap: 8px;
-        margin-bottom: 10px;
-    }
-
-    .conf-label {
-        font-size: 0.9rem;
-        font-weight: 600;
-        color: #475569;
-    }
-
-    .conf-val {
-        font-size: 1.55rem;
-        font-weight: 800;
-        color: #1d4ed8;
-    }
-
-    .diag-desc {
+    .pred-desc {
         font-size: 0.88rem;
-        color: #475569;
+        color: #94a3b8;
         line-height: 1.55;
         margin-bottom: 16px;
     }
 
-    .prob-grid-item {
-        margin-bottom: 10px;
+    .pill-ok {
+        background: rgba(34, 197, 94, 0.15);
+        color: #4ade80;
+        border: 1px solid rgba(74, 222, 128, 0.35);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
     }
 
-    .prob-meta {
+    .pill-warn {
+        background: rgba(248, 113, 113, 0.15);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .prob-row {
+        margin-bottom: 11px;
+    }
+
+    .prob-top {
         display: flex;
         justify-content: space-between;
-        font-size: 0.83rem;
+        font-size: 0.85rem;
         font-weight: 600;
-        color: #1e293b;
-        margin-bottom: 4px;
+        color: #e2e8f0;
+        margin-bottom: 5px;
     }
 
-    .prob-track {
+    .bar-bg {
         width: 100%;
-        height: 7px;
-        background: #e2e8f0;
+        height: 8px;
+        background: rgba(30, 41, 59, 0.95);
         border-radius: 999px;
         overflow: hidden;
     }
 
-    .prob-fill {
+    .bar-fill {
         height: 100%;
-        background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+        background: linear-gradient(90deg, #2563eb, #38bdf8);
         border-radius: 999px;
     }
 
     div[data-testid="stMetric"] {
-        background: #ffffff;
-        border: 1px solid #dbeafe;
+        background: rgba(13, 23, 42, 0.82);
+        border: 1px solid rgba(148, 163, 184, 0.16);
         border-radius: 16px;
         padding: 14px 18px;
-        box-shadow: 0 6px 18px rgba(23, 58, 122, 0.05);
     }
 
-    .bc-footer {
+    div[data-testid="stMetric"] label {
+        color: #94a3b8 !important;
+    }
+
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+        color: #ffffff !important;
+        font-weight: 800 !important;
+    }
+
+    .disc-box {
+        background: rgba(13, 23, 42, 0.75);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 14px;
+        padding: 12px 16px;
+        color: #94a3b8;
+        font-size: 0.83rem;
         text-align: center;
-        font-size: 0.8rem;
-        color: #64748b;
         margin-top: 22px;
-        line-height: 1.6;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Header
+# Hero
 st.markdown(
     """
-    <div class="bc-header">
-        <div class="bc-brand">
-            <div class="bc-logo-box">🧠</div>
-            <div>
-                <h1 class="bc-title">BrainCare <span>AI</span></h1>
-                <p class="bc-sub">Scan • Detect • Analyze</p>
-            </div>
-        </div>
-        <div class="bc-tagline">Clear Insight • Faster Review</div>
+    <div class="hero-wrap">
+        <div class="hero-badge">🧠 Fine-Tuned ResNet50 • Brain MRI Classifier</div>
+        <h1 class="hero-title">Analyze brain MRI scans with <span>AI</span></h1>
+        <p class="hero-sub">
+            Upload an MRI scan to classify Glioma, Meningioma, Pituitary Tumor, or No Tumor with instant probability scores.
+        </p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -364,11 +326,11 @@ def predict(image_bytes: bytes):
 # ---------------------------------------------------------
 # Main Workspace
 # ---------------------------------------------------------
-left, right = st.columns([1, 1.15], gap="large")
+col_l, col_r = st.columns([1, 1.15], gap="large")
 
-with left:
+with col_l:
     with st.container(border=True):
-        st.markdown('<div class="card-pill-title">🖼️ MRI Scan Input</div>', unsafe_allow_html=True)
+        st.markdown('<div class="card-head">Upload MRI Scan</div>', unsafe_allow_html=True)
         uploaded = st.file_uploader(
             "Choose MRI image",
             type=["jpg", "jpeg", "png"],
@@ -382,14 +344,14 @@ with left:
                 use_container_width=True,
             )
         else:
-            st.caption("Upload a JPG, JPEG, or PNG brain MRI scan to begin analysis.")
+            st.caption("JPG, JPEG, or PNG • Automatically resized to 224×224")
 
-with right:
+with col_r:
     with st.container(border=True):
-        st.markdown('<div class="card-pill-title">✨ Analysis Result</div>', unsafe_allow_html=True)
+        st.markdown('<div class="card-head">Prediction Result</div>', unsafe_allow_html=True)
 
         if not uploaded:
-            st.info("Upload a brain MRI scan on the left to view the prediction and class probabilities.")
+            st.info("Upload a brain MRI image on the left to run classification.")
         else:
             try:
                 with st.spinner("Analyzing MRI scan..."):
@@ -401,73 +363,62 @@ with right:
             idx = int(np.argmax(probs))
             cls = CLASS_NAMES[idx]
             title, badge, desc = CLASS_INFO[cls]
-            tone = "ok" if cls == "notumor" else "warn"
-            icon = "✓" if cls == "notumor" else "🧠"
+            pill_cls = "pill-ok" if cls == "notumor" else "pill-warn"
 
             st.markdown(
                 f"""
-                <div class="diag-row">
-                    <div class="diag-badge-icon {tone}">{icon}</div>
+                <div class="pred-banner">
                     <div>
-                        <p class="diag-main-name">{title}</p>
-                        <div class="diag-status-text {tone}">{badge}</div>
+                        <p class="pred-title">{title}</p>
+                        <span style="color:#38bdf8;font-size:0.9rem;font-weight:700;">
+                            Confidence: {probs[idx] * 100:.2f}%
+                        </span>
                     </div>
+                    <span class="{pill_cls}">{badge}</span>
                 </div>
-                <div class="conf-line">
-                    <span class="conf-label">Confidence:</span>
-                    <span class="conf-val">{probs[idx] * 100:.1f}%</span>
-                </div>
-                <p class="diag-desc">{desc}</p>
+                <p class="pred-desc">{desc}</p>
                 """,
                 unsafe_allow_html=True,
             )
 
-            sorted_indices = np.argsort(probs)[::-1]
-            c_left, c_right = st.columns(2, gap="medium")
-            for pos, i in enumerate(sorted_indices):
-                target_col = c_left if pos % 2 == 0 else c_right
+            for i in np.argsort(probs)[::-1]:
                 pct = float(probs[i]) * 100.0
-                label = CLASS_NAMES[i].capitalize()
-                with target_col:
-                    st.markdown(
-                        f"""
-                        <div class="prob-grid-item">
-                            <div class="prob-meta">
-                                <span>{label}</span>
-                                <span>{pct:.1f}%</span>
-                            </div>
-                            <div class="prob-track">
-                                <div class="prob-fill" style="width: {min(pct, 100.0):.2f}%;"></div>
-                            </div>
+                st.markdown(
+                    f"""
+                    <div class="prob-row">
+                        <div class="prob-top">
+                            <span>{CLASS_NAMES[i].capitalize()}</span>
+                            <span>{pct:.2f}%</span>
                         </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+                        <div class="bar-bg">
+                            <div class="bar-fill" style="width:{min(pct, 100.0):.2f}%;"></div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
 
 # ---------------------------------------------------------
-# Model Performance Section
+# Evaluation Section
 # ---------------------------------------------------------
-st.markdown("### Model Performance")
-c1, c2, c3 = st.columns(3, gap="medium")
-c1.metric("Test Accuracy", "95.90%")
-c2.metric("Macro F1-Score", "0.9579")
-c3.metric("Test Loss", "0.3566")
+st.markdown("### Model Evaluation")
+m1, m2, m3 = st.columns(3, gap="medium")
+m1.metric("Test Accuracy", "95.90%")
+m2.metric("Macro F1-Score", "0.9579")
+m3.metric("Test Loss", "0.3566")
 
 st.write("")
 with st.container(border=True):
     tab1, tab2 = st.tabs(["🏆 Model Benchmark", "📈 ResNet50 Per-Class Metrics"])
     with tab1:
-        st.caption("Comparison of the evaluated architectures on the test dataset.")
         st.dataframe(BENCHMARK, use_container_width=True, hide_index=True)
     with tab2:
-        st.caption("Per-class precision, recall, F1-score, and support.")
         st.dataframe(METRICS, use_container_width=True, hide_index=True)
 
 st.markdown(
     """
-    <div class="bc-footer">
-        <strong>For education and research demonstration only.</strong> BrainCare AI does not provide medical
-        diagnosis or clinical advice; always consult a qualified healthcare professional.
+    <div class="disc-box">
+        For educational and research demonstration only — not a substitute for clinical diagnosis.
     </div>
     """,
     unsafe_allow_html=True,
