@@ -129,15 +129,15 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
 
     def row_style(row):
         if highlight_first and row.name == 0:
-            background = "#173B50"
+            background = "#315f83"
             foreground = "#7DD3FC"
             weight = "700"
         elif row.name % 2 == 0:
-            background = "#10243D"
+            background = "#31577f"
             foreground = "#E2EAF2"
             weight = "500"
         else:
-            background = "#0C1D32"
+            background = "#294970"
             foreground = "#CBD5E1"
             weight = "500"
 
@@ -155,12 +155,12 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
         {
             "selector": "th",
             "props": [
-                ("background-color", "#1A3655"),
-                ("color", "#7DD3FC"),
+                ("background-color", "#287c9f"),
+                ("color", "#FFFFFF"),
                 ("font-weight", "700"),
                 ("font-size", "13px"),
                 ("padding", "13px 12px"),
-                ("border-bottom", "2px solid #256080"),
+                ("border-bottom", "2px solid #79dfff"),
                 ("text-align", "center"),
             ],
         },
@@ -179,7 +179,7 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
                 ("border-spacing", "0"),
                 ("border-radius", "10px"),
                 ("overflow", "hidden"),
-                ("border", "1px solid #263E55"),
+                ("border", "1px solid #83c9ec"),
                 ("width", "100%"),
             ],
         },
@@ -210,7 +210,7 @@ st.markdown(
     }
 
     .stApp {
-        background: linear-gradient(180deg, #071120 0%, #0b192e 55%, #07101d 100%);
+        background: radial-gradient(circle at 12% 8%, rgba(88, 212, 255, 0.22), transparent 32%), radial-gradient(circle at 88% 18%, rgba(167, 139, 250, 0.20), transparent 30%), linear-gradient(135deg, #19345f 0%, #244a78 48%, #263b70 100%);
         color: #f1f5f9;
     }
 
@@ -222,7 +222,7 @@ st.markdown(
 
     /* Clean Sidebar */
     section[data-testid="stSidebar"] {
-        background-color: #091526 !important;
+        background: linear-gradient(180deg, #1b3762 0%, #203f6c 100%) !important;
         border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
     }
 
@@ -232,12 +232,12 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         gap: 24px;
-        background: linear-gradient(120deg, #0f2544 0%, #163663 60%, #0d203b 100%);
+        background: linear-gradient(120deg, #245b89 0%, #376ca0 42%, #6656a6 100%);
         border: 1px solid rgba(125, 211, 252, 0.25);
         border-radius: 22px;
         padding: 28px 34px;
         margin-bottom: 22px;
-        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.38);
+        box-shadow: 0 18px 42px rgba(56, 189, 248, 0.22), 0 0 28px rgba(167, 139, 250, 0.18);
     }
 
     .bc-tag {
@@ -283,7 +283,7 @@ st.markdown(
             radial-gradient(
                 circle at 50% 35%,
                 rgba(56, 189, 248, 0.20),
-                rgba(15, 37, 68, 0.15) 65%
+                rgba(72, 111, 170, 0.25) 65%
             );
         border: 1px solid rgba(125, 211, 252, 0.30);
         display: flex;
@@ -291,7 +291,7 @@ st.markdown(
         justify-content: center;
         box-shadow:
             inset 0 1px 15px rgba(125, 211, 252, 0.10),
-            0 12px 30px rgba(0, 0, 0, 0.25);
+            0 12px 30px rgba(56, 189, 248, 0.22), 0 0 24px rgba(125, 211, 252, 0.18);
         position: relative;
         overflow: hidden;
     }
@@ -309,19 +309,29 @@ st.markdown(
     .brain-svg-wrap svg {
         position: relative;
         z-index: 1;
-        filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.25));
+        filter: drop-shadow(0 0 12px rgba(103, 232, 249, 0.55)) drop-shadow(0 0 20px rgba(167, 139, 250, 0.35));
     }
+
+    /* Readable text and luminous accents across Streamlit widgets */
+    [data-testid="stAppViewContainer"], [data-testid="stHeader"] { background: transparent !important; }
+    .stApp, .stApp p, .stApp label, .stApp li, .stApp [data-testid="stMarkdownContainer"] { color: #F4FAFF; }
+    .stApp h1, .stApp h2, .stApp h3, .stApp h4 { color: #FFFFFF !important; text-shadow: 0 0 18px rgba(125, 211, 252, 0.18); }
+    .stCaption, [data-testid="stCaptionContainer"] { color: #D5E8FA !important; }
+    input, textarea, [data-baseweb="select"] > div { background: #31577F !important; color: #FFFFFF !important; border-color: #8BDCF5 !important; }
+    [data-testid="stFileUploader"] section { background: linear-gradient(135deg, #31577F, #46588C) !important; border: 1px dashed #8BE9FF !important; }
+    [data-testid="stFileUploader"] small, [data-testid="stFileUploader"] span { color: #F4FAFF !important; }
+    button[kind="secondary"], .stButton button { background: linear-gradient(100deg, #1CA6C9, #6875D8) !important; color: #FFFFFF !important; border: 1px solid rgba(190, 240, 255, .65) !important; box-shadow: 0 0 18px rgba(56, 189, 248, .22); }
 
     /* Cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: #0e1e36 !important;
+        background: linear-gradient(135deg, #24466f 0%, #2b527d 55%, #3d4f83 100%) !important;
         border: 1px solid rgba(148, 163, 184, 0.18) !important;
         border-radius: 18px !important;
         padding: 16px 18px !important;
     }
 
     .res-box {
-        background: #132847;
+        background: linear-gradient(120deg, #2c5681, #344f86);
         border: 1px solid rgba(125, 211, 252, 0.2);
         border-radius: 14px;
         padding: 14px 16px;
@@ -392,26 +402,26 @@ st.markdown(
     .p-track {
         width: 100%;
         height: 8px;
-        background: #081221;
+        background: linear-gradient(90deg, #42638d, #536c9c);
         border-radius: 999px;
         overflow: hidden;
     }
 
     .p-fill {
         height: 100%;
-        background: linear-gradient(90deg, #2563eb, #38bdf8);
+        background: linear-gradient(90deg, #22d3ee 0%, #38bdf8 45%, #a78bfa 100%); box-shadow: 0 0 12px rgba(56, 189, 248, 0.65), 0 0 22px rgba(167, 139, 250, 0.35);
         border-radius: 999px;
     }
 
     div[data-testid="stMetric"] {
-        background: #0e1e36;
+        background: linear-gradient(135deg, #24466f, #344f86);
         border: 1px solid rgba(148, 163, 184, 0.18);
         border-radius: 16px;
         padding: 14px 18px;
     }
 
     div[data-testid="stMetric"] label {
-        color: #94a3b8 !important;
+        color: #d7e8fa !important;
     }
 
     div[data-testid="stMetric"] [data-testid="stMetricValue"] {
@@ -424,12 +434,12 @@ st.markdown(
         border: 1px solid #263E55;
         border-radius: 12px;
         overflow: hidden;
-        background: #0C1D32;
+        background: #2b4d78;
     }
 
     [data-testid="stDataFrame"] [role="columnheader"] {
-        background: #1A3655 !important;
-        color: #7DD3FC !important;
+        background: linear-gradient(100deg, #247ba0, #6257a5) !important;
+        color: #ffffff !important;
         font-weight: 700 !important;
     }
 
@@ -438,21 +448,21 @@ st.markdown(
     }
 
     [data-testid="stDataFrame"] [role="row"]:nth-child(even) [role="gridcell"] {
-        background: #10243D !important;
+        background: #31577f !important;
     }
 
     [data-testid="stDataFrame"] [role="row"]:nth-child(odd) [role="gridcell"] {
-        background: #0C1D32 !important;
+        background: #294970 !important;
     }
 
     .bc-note {
         text-align: center;
-        color: #94a3b8;
+        color: #d8e8fa;
         font-size: 0.82rem;
         margin-top: 22px;
         padding: 12px;
         border-radius: 12px;
-        background: #0e1e36;
+        background: linear-gradient(135deg, #24466f, #344f86);
         border: 1px solid rgba(148, 163, 184, 0.14);
     }
 
@@ -517,18 +527,18 @@ st.markdown(
                 <defs>
                     <linearGradient id="brainLeft" x1="20" y1="15" x2="58" y2="100"
                                     gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#BAE6FD"/>
-                        <stop offset="35%" stop-color="#38BDF8"/>
-                        <stop offset="75%" stop-color="#1685C5"/>
-                        <stop offset="100%" stop-color="#164E85"/>
+                        <stop offset="0%" stop-color="#F0FDFF"/>
+                        <stop offset="32%" stop-color="#67E8F9"/>
+                        <stop offset="72%" stop-color="#38BDF8"/>
+                        <stop offset="100%" stop-color="#6366F1"/>
                     </linearGradient>
 
                     <linearGradient id="brainRight" x1="65" y1="15" x2="100" y2="100"
                                     gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#E0F2FE"/>
-                        <stop offset="35%" stop-color="#60C9F2"/>
-                        <stop offset="75%" stop-color="#258FCB"/>
-                        <stop offset="100%" stop-color="#164E85"/>
+                        <stop offset="0%" stop-color="#FFFFFF"/>
+                        <stop offset="32%" stop-color="#A5F3FC"/>
+                        <stop offset="72%" stop-color="#60A5FA"/>
+                        <stop offset="100%" stop-color="#A78BFA"/>
                     </linearGradient>
 
                     <filter id="brainShadow" x="5" y="5" width="110" height="110">
@@ -537,7 +547,7 @@ st.markdown(
                 </defs>
 
                 <ellipse cx="60" cy="101" rx="35" ry="7"
-                         fill="#020817" opacity=".45"
+                         fill="#7dd3fc" opacity=".30"
                          filter="url(#brainShadow)"/>
 
                 <!-- Left hemisphere -->
@@ -550,7 +560,7 @@ st.markdown(
                        C30 96 43 101 52 94
                        L59 89 Z"
                     fill="url(#brainLeft)"
-                    stroke="#BAE6FD"
+                    stroke="#E0FBFF"
                     stroke-width="1.5"
                     stroke-linejoin="round"
                 />
@@ -565,20 +575,20 @@ st.markdown(
                        C90 96 77 101 68 94
                        L61 89 Z"
                     fill="url(#brainRight)"
-                    stroke="#BAE6FD"
+                    stroke="#E0FBFF"
                     stroke-width="1.5"
                     stroke-linejoin="round"
                 />
 
                 <path d="M60 19 C58 39 62 64 60 94"
-                      stroke="#E0F2FE"
+                      stroke="#F0FDFF"
                       stroke-width="2.2"
                       stroke-linecap="round"
-                      opacity=".85"/>
+                      opacity=".98"/>
 
                 <!-- Left folds -->
-                <g stroke="#E0F2FE" stroke-width="2"
-                   stroke-linecap="round" opacity=".8">
+                <g stroke="#F0FDFF" stroke-width="2"
+                   stroke-linecap="round" opacity=".95">
                     <path d="M29 31 C37 25 43 30 45 37"/>
                     <path d="M20 48 C28 43 36 46 39 53"/>
                     <path d="M24 67 C32 62 40 65 43 72"/>
@@ -588,8 +598,8 @@ st.markdown(
                 </g>
 
                 <!-- Right folds -->
-                <g stroke="#E0F2FE" stroke-width="2"
-                   stroke-linecap="round" opacity=".8">
+                <g stroke="#F0FDFF" stroke-width="2"
+                   stroke-linecap="round" opacity=".95">
                     <path d="M91 31 C83 25 77 30 75 37"/>
                     <path d="M100 48 C92 43 84 46 81 53"/>
                     <path d="M96 67 C88 62 80 65 77 72"/>
@@ -601,10 +611,10 @@ st.markdown(
                 <!-- Highlights -->
                 <path d="M31 24 C39 17 48 19 53 27"
                       stroke="white" stroke-width="3"
-                      stroke-linecap="round" opacity=".55"/>
+                      stroke-linecap="round" opacity=".82"/>
                 <path d="M89 24 C81 17 72 19 67 27"
                       stroke="white" stroke-width="3"
-                      stroke-linecap="round" opacity=".55"/>
+                      stroke-linecap="round" opacity=".82"/>
             </svg>
         </div>
     </div>
