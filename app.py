@@ -19,9 +19,10 @@ from tensorflow.keras.applications.resnet50 import preprocess_input  # noqa: E40
 # Page config
 # ---------------------------------------------------------
 st.set_page_config(
-    page_title="BrainCare AI",
+    page_title="BrainCare AI | 3D Neuro Diagnostics",
     page_icon="🧠",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
 # ---------------------------------------------------------
@@ -70,7 +71,7 @@ METRICS = pd.DataFrame([
 ])
 
 # ---------------------------------------------------------
-# Sleek Dark UI Styling
+# 3D Dark & Neon-Blue Styling
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -83,131 +84,244 @@ st.markdown(
     }
 
     .stApp {
-        background: radial-gradient(circle at 50% -10%, #13294b 0%, #070e1a 55%, #050a12 100%);
+        background:
+            radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.24) 0%, transparent 40%),
+            radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.20) 0%, transparent 42%),
+            linear-gradient(180deg, #050a14 0%, #071122 50%, #040811 100%);
     }
 
     .block-container {
-        max-width: 1080px;
-        padding-top: 2rem;
+        max-width: 1260px;
+        padding-top: 1.2rem;
         padding-bottom: 3rem;
     }
 
-    /* Hero header */
-    .hero-wrap {
-        text-align: center;
-        padding: 12px 16px 26px 16px;
+    /* Sidebar 3D styling */
+    section[data-testid="stSidebar"] {
+        background: linear-gradient(180deg, #091326 0%, #060d1a 100%) !important;
+        border-right: 1px solid rgba(56, 189, 248, 0.18) !important;
     }
 
-    .hero-badge {
-        display: inline-block;
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(56, 189, 248, 0.28);
+    .side-card-3d {
+        background: linear-gradient(145deg, rgba(20, 38, 70, 0.85), rgba(9, 17, 34, 0.95));
+        border: 1px solid rgba(125, 211, 252, 0.22);
+        border-radius: 18px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow:
+            0 12px 24px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .side-title {
+        font-size: 0.92rem;
+        font-weight: 700;
         color: #7dd3fc;
-        font-size: 0.78rem;
-        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .side-item {
+        font-size: 0.84rem;
+        color: #cbd5e1;
+        margin: 6px 0;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    /* Full-width 3D Hero Header */
+    .hero-3d {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        background: linear-gradient(125deg, #0d1f3c 0%, #132e5c 50%, #0a1930 100%);
+        border: 1px solid rgba(125, 211, 252, 0.28);
+        border-radius: 26px;
+        padding: 32px 36px;
+        margin-bottom: 24px;
+        box-shadow:
+            0 24px 50px rgba(0, 0, 0, 0.65),
+            0 0 0 1px rgba(56, 189, 248, 0.1),
+            inset 0 1px 1px rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+    }
+
+    .hero-pill {
+        display: inline-block;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: #7dd3fc;
         padding: 5px 14px;
         border-radius: 999px;
-        margin-bottom: 14px;
-        letter-spacing: 0.04em;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        margin-bottom: 12px;
     }
 
-    .hero-title {
-        font-size: 2.5rem;
+    .hero-3d h1 {
+        margin: 0;
+        font-size: 2.55rem;
         font-weight: 800;
         color: #ffffff;
-        margin: 0 auto 10px auto;
-        line-height: 1.15;
         letter-spacing: -0.02em;
+        text-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
     }
 
-    .hero-title span {
-        color: #38bdf8;
+    .hero-3d h1 span {
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
     }
 
-    .hero-sub {
-        color: #94a3b8;
+    .hero-3d p {
+        margin: 10px 0 0;
+        color: #cbd5e1;
         font-size: 0.98rem;
-        max-width: 640px;
-        margin: 0 auto;
+        max-width: 680px;
         line-height: 1.6;
     }
 
-    /* Dark cards */
+    /* Interactive CSS 3D Brain Cube / Core */
+    .scene-3d {
+        width: 128px;
+        height: 128px;
+        perspective: 700px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    @keyframes spin3d {
+        0% { transform: rotateX(18deg) rotateY(0deg); }
+        50% { transform: rotateX(-14deg) rotateY(180deg); }
+        100% { transform: rotateX(18deg) rotateY(360deg); }
+    }
+
+    .cube-3d {
+        width: 84px;
+        height: 84px;
+        position: relative;
+        transform-style: preserve-3d;
+        animation: spin3d 12s linear infinite;
+    }
+
+    .face-3d {
+        position: absolute;
+        width: 84px;
+        height: 84px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(37, 99, 235, 0.14));
+        border: 1.5px solid rgba(125, 211, 252, 0.65);
+        box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        backdrop-filter: blur(4px);
+    }
+
+    .face-front  { transform: translateZ(42px); }
+    .face-back   { transform: rotateY(180deg) translateZ(42px); }
+    .face-right  { transform: rotateY(90deg) translateZ(42px); }
+    .face-left   { transform: rotateY(-90deg) translateZ(42px); }
+    .face-top    { transform: rotateX(90deg) translateZ(42px); }
+    .face-bottom { transform: rotateX(-90deg) translateZ(42px); }
+
+    /* Elevated 3D Cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: rgba(13, 23, 42, 0.82) !important;
-        border: 1px solid rgba(148, 163, 184, 0.16) !important;
-        border-radius: 20px !important;
+        background: linear-gradient(160deg, rgba(16, 30, 56, 0.92), rgba(8, 16, 32, 0.96)) !important;
+        border: 1px solid rgba(125, 211, 252, 0.20) !important;
+        border-radius: 22px !important;
         padding: 18px 20px !important;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45) !important;
+        box-shadow:
+            0 20px 40px rgba(0, 0, 0, 0.55),
+            inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+        transition: transform 0.22s ease, border-color 0.22s ease;
     }
 
-    /* File uploader dark polish */
+    div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+        transform: translateY(-3px);
+        border-color: rgba(56, 189, 248, 0.42) !important;
+    }
+
     [data-testid="stFileUploaderDropzone"] {
-        background: rgba(15, 29, 54, 0.75) !important;
-        border: 1px dashed rgba(56, 189, 248, 0.35) !important;
-        border-radius: 14px !important;
+        background: rgba(11, 22, 43, 0.85) !important;
+        border: 1.5px dashed rgba(56, 189, 248, 0.42) !important;
+        border-radius: 16px !important;
     }
 
-    .card-head {
-        font-size: 1rem;
+    .card-title-3d {
+        font-size: 1.05rem;
         font-weight: 700;
         color: #f8fafc;
         margin-bottom: 12px;
     }
 
-    .pred-banner {
+    .result-box-3d {
+        background: linear-gradient(135deg, rgba(30, 58, 138, 0.35), rgba(15, 23, 42, 0.85));
+        border: 1px solid rgba(125, 211, 252, 0.25);
+        border-radius: 16px;
+        padding: 16px;
+        margin-bottom: 14px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .result-head {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 12px;
-        background: rgba(15, 29, 54, 0.9);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 14px;
-        padding: 14px 16px;
-        margin-bottom: 14px;
+        gap: 10px;
     }
 
-    .pred-title {
-        font-size: 1.3rem;
+    .result-name {
+        font-size: 1.38rem;
         font-weight: 800;
         color: #ffffff;
         margin: 0;
     }
 
-    .pred-desc {
-        font-size: 0.88rem;
-        color: #94a3b8;
+    .badge-ok {
+        background: rgba(34, 197, 94, 0.18);
+        color: #4ade80;
+        border: 1px solid rgba(74, 222, 128, 0.4);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .badge-warn {
+        background: rgba(248, 113, 113, 0.18);
+        color: #f87171;
+        border: 1px solid rgba(248, 113, 113, 0.4);
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .conf-big {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #38bdf8;
+        margin-top: 6px;
+    }
+
+    .result-desc {
+        color: #cbd5e1;
+        font-size: 0.9rem;
         line-height: 1.55;
         margin-bottom: 16px;
     }
 
-    .pill-ok {
-        background: rgba(34, 197, 94, 0.15);
-        color: #4ade80;
-        border: 1px solid rgba(74, 222, 128, 0.35);
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .pill-warn {
-        background: rgba(248, 113, 113, 0.15);
-        color: #f87171;
-        border: 1px solid rgba(248, 113, 113, 0.35);
-        padding: 5px 12px;
-        border-radius: 999px;
-        font-size: 0.78rem;
-        font-weight: 700;
-        white-space: nowrap;
-    }
-
-    .prob-row {
+    .prob-item {
         margin-bottom: 11px;
     }
 
-    .prob-top {
+    .prob-labels {
         display: flex;
         justify-content: space-between;
         font-size: 0.85rem;
@@ -216,25 +330,30 @@ st.markdown(
         margin-bottom: 5px;
     }
 
-    .bar-bg {
+    .prob-track {
         width: 100%;
-        height: 8px;
-        background: rgba(30, 41, 59, 0.95);
+        height: 9px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.14);
         border-radius: 999px;
         overflow: hidden;
     }
 
-    .bar-fill {
+    .prob-bar {
         height: 100%;
-        background: linear-gradient(90deg, #2563eb, #38bdf8);
+        background: linear-gradient(90deg, #2563eb, #38bdf8, #818cf8);
         border-radius: 999px;
+        box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
     }
 
     div[data-testid="stMetric"] {
-        background: rgba(13, 23, 42, 0.82);
-        border: 1px solid rgba(148, 163, 184, 0.16);
-        border-radius: 16px;
-        padding: 14px 18px;
+        background: linear-gradient(155deg, rgba(16, 30, 56, 0.9), rgba(8, 16, 32, 0.95));
+        border: 1px solid rgba(125, 211, 252, 0.22);
+        border-radius: 18px;
+        padding: 16px 20px;
+        box-shadow:
+            0 14px 28px rgba(0, 0, 0, 0.45),
+            inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
 
     div[data-testid="stMetric"] label {
@@ -246,30 +365,82 @@ st.markdown(
         font-weight: 800 !important;
     }
 
-    .disc-box {
-        background: rgba(13, 23, 42, 0.75);
-        border: 1px solid rgba(148, 163, 184, 0.14);
-        border-radius: 14px;
-        padding: 12px 16px;
-        color: #94a3b8;
-        font-size: 0.83rem;
+    .footer-3d {
         text-align: center;
-        margin-top: 22px;
+        color: #94a3b8;
+        font-size: 0.84rem;
+        margin-top: 24px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(10, 20, 38, 0.7);
+        border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    @media (max-width: 820px) {
+        .hero-3d {
+            flex-direction: column;
+            text-align: center;
+        }
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Hero
+# ---------------------------------------------------------
+# Sidebar
+# ---------------------------------------------------------
+with st.sidebar:
+    st.markdown(
+        """
+        <div class="side-card-3d">
+            <div class="side-title">🧠 Model Architecture</div>
+            <div class="side-item"><span>Backbone</span><strong>ResNet50</strong></div>
+            <div class="side-item"><span>Input Size</span><strong>224 × 224 RGB</strong></div>
+            <div class="side-item"><span>Classes</span><strong>4 Categories</strong></div>
+            <div class="side-item"><span>Test Accuracy</span><strong>95.90%</strong></div>
+        </div>
+        <div class="side-card-3d">
+            <div class="side-title">🎯 Detectable Classes</div>
+            <div class="side-item"><span>• Glioma</span><span>Tumor</span></div>
+            <div class="side-item"><span>• Meningioma</span><span>Tumor</span></div>
+            <div class="side-item"><span>• Pituitary</span><span>Tumor</span></div>
+            <div class="side-item"><span>• No Tumor</span><span>Normal</span></div>
+        </div>
+        <div class="side-card-3d">
+            <div class="side-title">⚠️ Clinical Notice</div>
+            <p style="font-size:0.8rem;color:#94a3b8;margin:0;line-height:1.5;">
+                For educational and research demonstration only. Not for medical diagnosis.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+# ---------------------------------------------------------
+# Full-Width 3D Header
+# ---------------------------------------------------------
 st.markdown(
     """
-    <div class="hero-wrap">
-        <div class="hero-badge">🧠 Fine-Tuned ResNet50 • Brain MRI Classifier</div>
-        <h1 class="hero-title">Analyze brain MRI scans with <span>AI</span></h1>
-        <p class="hero-sub">
-            Upload an MRI scan to classify Glioma, Meningioma, Pituitary Tumor, or No Tumor with instant probability scores.
-        </p>
+    <div class="hero-3d">
+        <div>
+            <div class="hero-pill">3D NEURO IMAGING SUITE • RESNET50</div>
+            <h1>BrainCare <span>AI</span></h1>
+            <p>
+                Upload a brain MRI scan to classify <strong>Glioma</strong>, <strong>Meningioma</strong>,
+                <strong>Pituitary Tumor</strong>, or <strong>No Tumor</strong> with real-time probability scores.
+            </p>
+        </div>
+        <div class="scene-3d" aria-hidden="true">
+            <div class="cube-3d">
+                <div class="face-3d face-front">🧠</div>
+                <div class="face-3d face-back">🔬</div>
+                <div class="face-3d face-right">⚡</div>
+                <div class="face-3d face-left">📊</div>
+                <div class="face-3d face-top">✨</div>
+                <div class="face-3d face-bottom">🩺</div>
+            </div>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -326,11 +497,11 @@ def predict(image_bytes: bytes):
 # ---------------------------------------------------------
 # Main Workspace
 # ---------------------------------------------------------
-col_l, col_r = st.columns([1, 1.15], gap="large")
+left, right = st.columns([1, 1.15], gap="large")
 
-with col_l:
+with left:
     with st.container(border=True):
-        st.markdown('<div class="card-head">Upload MRI Scan</div>', unsafe_allow_html=True)
+        st.markdown('<div class="card-title-3d">📤 Upload Brain MRI Scan</div>', unsafe_allow_html=True)
         uploaded = st.file_uploader(
             "Choose MRI image",
             type=["jpg", "jpeg", "png"],
@@ -344,14 +515,14 @@ with col_l:
                 use_container_width=True,
             )
         else:
-            st.caption("JPG, JPEG, or PNG • Automatically resized to 224×224")
+            st.caption("Accepted formats: JPG, JPEG, PNG • Preprocessed automatically to 224×224")
 
-with col_r:
+with right:
     with st.container(border=True):
-        st.markdown('<div class="card-head">Prediction Result</div>', unsafe_allow_html=True)
+        st.markdown('<div class="card-title-3d">🔬 3D Diagnostic Prediction</div>', unsafe_allow_html=True)
 
         if not uploaded:
-            st.info("Upload a brain MRI image on the left to run classification.")
+            st.info("Upload a brain MRI scan on the left to run inference and see class probabilities.")
         else:
             try:
                 with st.spinner("Analyzing MRI scan..."):
@@ -363,20 +534,18 @@ with col_r:
             idx = int(np.argmax(probs))
             cls = CLASS_NAMES[idx]
             title, badge, desc = CLASS_INFO[cls]
-            pill_cls = "pill-ok" if cls == "notumor" else "pill-warn"
+            badge_cls = "badge-ok" if cls == "notumor" else "badge-warn"
 
             st.markdown(
                 f"""
-                <div class="pred-banner">
-                    <div>
-                        <p class="pred-title">{title}</p>
-                        <span style="color:#38bdf8;font-size:0.9rem;font-weight:700;">
-                            Confidence: {probs[idx] * 100:.2f}%
-                        </span>
+                <div class="result-box-3d">
+                    <div class="result-head">
+                        <p class="result-name">{title}</p>
+                        <span class="{badge_cls}">{badge}</span>
                     </div>
-                    <span class="{pill_cls}">{badge}</span>
+                    <div class="conf-big">Confidence: {probs[idx] * 100:.2f}%</div>
                 </div>
-                <p class="pred-desc">{desc}</p>
+                <p class="result-desc">{desc}</p>
                 """,
                 unsafe_allow_html=True,
             )
@@ -385,13 +554,13 @@ with col_r:
                 pct = float(probs[i]) * 100.0
                 st.markdown(
                     f"""
-                    <div class="prob-row">
-                        <div class="prob-top">
+                    <div class="prob-item">
+                        <div class="prob-labels">
                             <span>{CLASS_NAMES[i].capitalize()}</span>
                             <span>{pct:.2f}%</span>
                         </div>
-                        <div class="bar-bg">
-                            <div class="bar-fill" style="width:{min(pct, 100.0):.2f}%;"></div>
+                        <div class="prob-track">
+                            <div class="prob-bar" style="width:{min(pct, 100.0):.2f}%;"></div>
                         </div>
                     </div>
                     """,
@@ -399,26 +568,29 @@ with col_r:
                 )
 
 # ---------------------------------------------------------
-# Evaluation Section
+# Model Performance Section
 # ---------------------------------------------------------
-st.markdown("### Model Evaluation")
-m1, m2, m3 = st.columns(3, gap="medium")
-m1.metric("Test Accuracy", "95.90%")
-m2.metric("Macro F1-Score", "0.9579")
-m3.metric("Test Loss", "0.3566")
+st.markdown("### 📊 Model Evaluation & Benchmark")
+
+c1, c2, c3 = st.columns(3, gap="medium")
+c1.metric("Test Accuracy", "95.90%")
+c2.metric("Macro F1-Score", "0.9579")
+c3.metric("Test Loss", "0.3566")
 
 st.write("")
 with st.container(border=True):
     tab1, tab2 = st.tabs(["🏆 Model Benchmark", "📈 ResNet50 Per-Class Metrics"])
     with tab1:
+        st.caption("Comparison of the evaluated architectures on the test dataset.")
         st.dataframe(BENCHMARK, use_container_width=True, hide_index=True)
     with tab2:
+        st.caption("Per-class precision, recall, F1-score, and support.")
         st.dataframe(METRICS, use_container_width=True, hide_index=True)
 
 st.markdown(
     """
-    <div class="disc-box">
-        For educational and research demonstration only — not a substitute for clinical diagnosis.
+    <div class="footer-3d">
+        BrainCare AI • 3D Neuro Imaging & Deep Learning MRI Classification • Fine-Tuned ResNet50
     </div>
     """,
     unsafe_allow_html=True,
