@@ -1,3 +1,4 @@
+import base64
 import io
 import os
 import zipfile
@@ -121,6 +122,33 @@ METRICS = pd.DataFrame([
 ])
 
 
+BRAIN_SVG = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 210">
+<defs>
+<radialGradient id="body" cx="38%" cy="28%" r="78%">
+<stop offset="0" stop-color="#FFE4F0"/><stop offset=".45" stop-color="#F9A8D4"/>
+<stop offset=".8" stop-color="#C084FC"/><stop offset="1" stop-color="#7C3AED"/>
+</radialGradient>
+<radialGradient id="shade" cx="38%" cy="28%" r="75%">
+<stop offset=".5" stop-color="#6D28D9" stop-opacity="0"/><stop offset="1" stop-color="#5B21B6" stop-opacity=".6"/>
+</radialGradient>
+<radialGradient id="floor"><stop offset="0" stop-color="#1D4ED8" stop-opacity=".3"/><stop offset="1" stop-color="#1D4ED8" stop-opacity="0"/></radialGradient>
+<clipPath id="cortex"><path id="c" d="M30 112C14 98 18 70 38 60C42 38 66 24 88 30C104 12 140 12 156 27C180 22 205 39 207 61C226 72 230 103 214 119C214 139 194 154 172 148C158 160 136 158 125 148C108 163 78 162 68 145C49 148 31 134 30 112Z"/></clipPath>
+</defs>
+<ellipse cx="120" cy="196" rx="76" ry="11" fill="url(#floor)"/>
+<path d="M128 138C142 150 145 170 151 187Q141 195 131 190C128 174 118 164 111 148Z" fill="#A78BFA"/>
+<ellipse cx="173" cy="150" rx="34" ry="21" fill="#A855F7"/>
+<g fill="none" stroke="#F5D0FE" stroke-width="2.5" stroke-linecap="round">
+<path d="M144 148Q172 134 203 147"/><path d="M143 156Q173 145 202 157"/><path d="M151 164Q174 156 195 164"/></g>
+<use href="#c" fill="url(#body)"/>
+<g clip-path="url(#cortex)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<g stroke="#7E22CE" stroke-width="7" opacity="0.55" transform="translate(1.2 2.2)"><path d="M24 98C38 88 36 74 52 74S68 84 62 94S44 100 48 112"/><path d="M48 56C60 50 74 54 74 64S88 78 98 68"/><path d="M70 36C82 42 96 34 100 46S92 60 104 66S122 60 120 48"/><path d="M112 20C108 34 124 34 134 32S150 40 142 50S138 68 152 68"/><path d="M164 28C158 40 166 50 178 46S198 50 192 62S172 66 172 78"/><path d="M218 78C204 74 194 80 196 90S214 98 206 110S188 108 184 120"/><path d="M62 94C76 100 80 86 94 90S106 106 122 100S130 80 146 86S160 104 176 94"/><path d="M30 122C44 118 50 130 64 124S78 108 92 114S100 132 116 126"/><path d="M122 100C118 112 134 118 146 112S166 108 168 120S154 134 164 146"/><path d="M52 140C64 132 78 148 90 138S108 144 106 156"/><path d="M116 126C128 130 136 124 140 136S132 150 138 156"/><path d="M184 120C192 130 204 126 214 134"/><path d="M120 76C128 70 126 62 134 64"/></g>
+<g stroke="#FBCFE8" stroke-width="2.6" opacity="0.85" transform="translate(-1.2 -1.8)"><path d="M24 98C38 88 36 74 52 74S68 84 62 94S44 100 48 112"/><path d="M48 56C60 50 74 54 74 64S88 78 98 68"/><path d="M70 36C82 42 96 34 100 46S92 60 104 66S122 60 120 48"/><path d="M112 20C108 34 124 34 134 32S150 40 142 50S138 68 152 68"/><path d="M164 28C158 40 166 50 178 46S198 50 192 62S172 66 172 78"/><path d="M218 78C204 74 194 80 196 90S214 98 206 110S188 108 184 120"/><path d="M62 94C76 100 80 86 94 90S106 106 122 100S130 80 146 86S160 104 176 94"/><path d="M30 122C44 118 50 130 64 124S78 108 92 114S100 132 116 126"/><path d="M122 100C118 112 134 118 146 112S166 108 168 120S154 134 164 146"/><path d="M52 140C64 132 78 148 90 138S108 144 106 156"/><path d="M116 126C128 130 136 124 140 136S132 150 138 156"/><path d="M184 120C192 130 204 126 214 134"/><path d="M120 76C128 70 126 62 134 64"/></g>
+<use href="#c" fill="url(#shade)" stroke="none"/>
+<ellipse cx="82" cy="52" rx="34" ry="15" transform="rotate(-24 82 52)" fill="#FFFFFF" opacity=".28"/>
+</g>
+</svg>"""
+
+
 # ---------------------------------------------------------
 # Table Styling
 # ---------------------------------------------------------
@@ -129,16 +157,16 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
 
     def row_style(row):
         if highlight_first and row.name == 0:
-            background = "#173B50"
-            foreground = "#7DD3FC"
+            background = "#DBEAFE"
+            foreground = "#1D4ED8"
             weight = "700"
         elif row.name % 2 == 0:
-            background = "#10243D"
-            foreground = "#E2EAF2"
+            background = "#FFFFFF"
+            foreground = "#1E3A8A"
             weight = "500"
         else:
-            background = "#0C1D32"
-            foreground = "#CBD5E1"
+            background = "#F0F9FF"
+            foreground = "#1E3A8A"
             weight = "500"
 
         return [
@@ -146,7 +174,7 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
                 f"background-color: {background}; "
                 f"color: {foreground}; "
                 f"font-weight: {weight}; "
-                "border-bottom: 1px solid #263E55;"
+                "border-bottom: 1px solid #BFDBFE;"
             )
             for _ in row
         ]
@@ -155,12 +183,12 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
         {
             "selector": "th",
             "props": [
-                ("background-color", "#1A3655"),
-                ("color", "#7DD3FC"),
+                ("background-color", "#2563EB"),
+                ("color", "#FFFFFF"),
                 ("font-weight", "700"),
                 ("font-size", "13px"),
                 ("padding", "13px 12px"),
-                ("border-bottom", "2px solid #256080"),
+                ("border-bottom", "2px solid #1D4ED8"),
                 ("text-align", "center"),
             ],
         },
@@ -179,7 +207,7 @@ def style_table(df: pd.DataFrame, highlight_first: bool = False):
                 ("border-spacing", "0"),
                 ("border-radius", "10px"),
                 ("overflow", "hidden"),
-                ("border", "1px solid #263E55"),
+                ("border", "1px solid #BFDBFE"),
                 ("width", "100%"),
             ],
         },
@@ -210,8 +238,8 @@ st.markdown(
     }
 
     .stApp {
-        background: linear-gradient(180deg, #071120 0%, #0b192e 55%, #07101d 100%);
-        color: #f1f5f9;
+        background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 55%, #EFF6FF 100%);
+        color: #1E3A8A;
     }
 
     .block-container {
@@ -222,8 +250,8 @@ st.markdown(
 
     /* Clean Sidebar */
     section[data-testid="stSidebar"] {
-        background-color: #091526 !important;
-        border-right: 1px solid rgba(148, 163, 184, 0.16) !important;
+        background-color: #E0F2FE !important;
+        border-right: 1px solid #BAE6FD !important;
     }
 
     /* Wide Hero Header */
@@ -232,18 +260,18 @@ st.markdown(
         align-items: center;
         justify-content: space-between;
         gap: 24px;
-        background: linear-gradient(120deg, #0f2544 0%, #163663 60%, #0d203b 100%);
-        border: 1px solid rgba(125, 211, 252, 0.25);
+        background: linear-gradient(120deg, #DBEAFE 0%, #E0F2FE 55%, #F3E8FF 100%);
+        border: 1px solid #BFDBFE;
         border-radius: 22px;
         padding: 28px 34px;
         margin-bottom: 22px;
-        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.38);
+        box-shadow: 0 14px 30px rgba(37, 99, 235, 0.14);
     }
 
     .bc-tag {
         display: inline-block;
         background: rgba(56, 189, 248, 0.16);
-        color: #7dd3fc;
+        color: #0369A1;
         border: 1px solid rgba(56, 189, 248, 0.35);
         padding: 4px 12px;
         border-radius: 999px;
@@ -257,71 +285,50 @@ st.markdown(
         margin: 0;
         font-size: 2.35rem;
         font-weight: 800;
-        color: #ffffff;
+        color: #1E3A8A;
         line-height: 1.15;
     }
 
     .bc-hero h1 span {
-        color: #38bdf8;
+        color: #2563EB;
     }
 
     .bc-hero p {
         margin: 8px 0 0;
-        color: #cbd5e1;
+        color: #1D4E89;
         font-size: 0.96rem;
         max-width: 680px;
         line-height: 1.55;
     }
 
-    /* Improved 3D-style brain illustration */
+    /* 3D brain illustration */
     .brain-svg-wrap {
         flex-shrink: 0;
-        width: 145px;
-        height: 145px;
+        width: 200px;
+        height: 185px;
         border-radius: 28px;
-        background:
-            radial-gradient(
-                circle at 50% 35%,
-                rgba(56, 189, 248, 0.20),
-                rgba(15, 37, 68, 0.15) 65%
-            );
-        border: 1px solid rgba(125, 211, 252, 0.30);
+        background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F3E8FF 100%);
+        border: 1px solid #DDD6FE;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow:
-            inset 0 1px 15px rgba(125, 211, 252, 0.10),
-            0 12px 30px rgba(0, 0, 0, 0.25);
-        position: relative;
-        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(124, 58, 237, 0.18);
     }
 
-    .brain-svg-wrap::before {
-        content: "";
-        position: absolute;
-        width: 90px;
-        height: 90px;
-        border-radius: 50%;
-        background: rgba(56, 189, 248, 0.12);
-        filter: blur(30px);
-    }
+    .brain-svg-wrap img { animation: bc-float 4s ease-in-out infinite; }
 
-    .brain-svg-wrap svg {
-        position: relative;
-        z-index: 1;
-        filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.25));
+    @keyframes bc-float {
+        50% { transform: translateY(-6px); }
     }
 
     /* Cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        background: #0e1e36 !important;
-        border: 1px solid rgba(148, 163, 184, 0.18) !important;
+        border-color: #BFDBFE !important;
         border-radius: 18px !important;
-        padding: 16px 18px !important;
     }
 
     .res-box {
-        background: #132847;
+        background: #EFF6FF;
         border: 1px solid rgba(125, 211, 252, 0.2);
         border-radius: 14px;
         padding: 14px 16px;
@@ -339,18 +346,18 @@ st.markdown(
         margin: 0;
         font-size: 1.32rem;
         font-weight: 800;
-        color: #ffffff;
+        color: #1E3A8A;
     }
 
     .res-conf {
         margin-top: 4px;
         font-size: 1rem;
         font-weight: 700;
-        color: #38bdf8;
+        color: #2563EB;
     }
 
     .res-desc {
-        color: #cbd5e1;
+        color: #1D4E89;
         font-size: 0.88rem;
         line-height: 1.55;
         margin-bottom: 14px;
@@ -358,7 +365,7 @@ st.markdown(
 
     .tag-ok {
         background: rgba(34, 197, 94, 0.16);
-        color: #4ade80;
+        color: #15803D;
         border: 1px solid rgba(74, 222, 128, 0.35);
         padding: 4px 11px;
         border-radius: 999px;
@@ -368,7 +375,7 @@ st.markdown(
 
     .tag-warn {
         background: rgba(248, 113, 113, 0.16);
-        color: #f87171;
+        color: #DC2626;
         border: 1px solid rgba(248, 113, 113, 0.35);
         padding: 4px 11px;
         border-radius: 999px;
@@ -385,14 +392,14 @@ st.markdown(
         justify-content: space-between;
         font-size: 0.84rem;
         font-weight: 600;
-        color: #e2e8f0;
+        color: #1E3A8A;
         margin-bottom: 4px;
     }
 
     .p-track {
         width: 100%;
         height: 8px;
-        background: #081221;
+        background: #DBEAFE;
         border-radius: 999px;
         overflow: hidden;
     }
@@ -404,67 +411,57 @@ st.markdown(
     }
 
     div[data-testid="stMetric"] {
-        background: #0e1e36;
-        border: 1px solid rgba(148, 163, 184, 0.18);
+        background: #FFFFFF;
+        border: 1px solid #BFDBFE;
         border-radius: 16px;
         padding: 14px 18px;
     }
 
     div[data-testid="stMetric"] label {
-        color: #94a3b8 !important;
+        color: #2563EB !important;
     }
 
     div[data-testid="stMetric"] [data-testid="stMetricValue"] {
-        color: #ffffff !important;
+        color: #1E3A8A !important;
         font-weight: 800 !important;
     }
 
-    /* DataFrame theme: dark rows, clear headers, readable text */
-    [data-testid="stDataFrame"] {
-        border: 1px solid #263E55;
-        border-radius: 12px;
-        overflow: hidden;
-        background: #0C1D32;
-    }
+    /* Tables */
+    .bc-table { overflow-x: auto; margin-bottom: 8px; }
 
-    [data-testid="stDataFrame"] [role="columnheader"] {
-        background: #1A3655 !important;
-        color: #7DD3FC !important;
-        font-weight: 700 !important;
+    /* Streamlit built-in widgets */
+    header[data-testid="stHeader"] { background: transparent !important; }
+    h1, h2, h3, h4, p, li, label, [data-testid="stSidebar"] strong { color: #1E3A8A; }
+    [data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p,
+    [data-testid="stImageCaption"] { color: #2563EB !important; opacity: 1 !important; }
+    hr { border-color: #BFDBFE !important; }
+    [data-testid="stFileUploaderDropzone"] {
+        background: #EFF6FF !important;
+        border: 2px dashed #60A5FA !important;
     }
-
-    [data-testid="stDataFrame"] [role="gridcell"] {
-        color: #E2EAF2 !important;
+    [data-testid="stFileUploader"] * { color: #1D4ED8 !important; }
+    [data-testid="stFileUploader"] button {
+        background: #FFFFFF !important;
+        border-color: #60A5FA !important;
     }
-
-    [data-testid="stDataFrame"] [role="row"]:nth-child(even) [role="gridcell"] {
-        background: #10243D !important;
-    }
-
-    [data-testid="stDataFrame"] [role="row"]:nth-child(odd) [role="gridcell"] {
-        background: #0C1D32 !important;
-    }
+    button[data-baseweb="tab"] p { color: #2563EB; font-weight: 700; }
+    div[data-baseweb="tab-border"] { background: #BFDBFE !important; }
 
     .bc-note {
         text-align: center;
-        color: #94a3b8;
+        color: #2563EB;
         font-size: 0.82rem;
         margin-top: 22px;
         padding: 12px;
         border-radius: 12px;
-        background: #0e1e36;
-        border: 1px solid rgba(148, 163, 184, 0.14);
+        background: #FFFFFF;
+        border: 1px solid #BFDBFE;
     }
 
     @media (max-width: 820px) {
         .bc-hero {
             flex-direction: column;
             text-align: center;
-        }
-
-        .brain-svg-wrap {
-            width: 125px;
-            height: 125px;
         }
     }
     </style>
@@ -509,106 +506,10 @@ st.markdown(
         </div>
 
         <div class="brain-svg-wrap" aria-hidden="true">
-            <svg width="116" height="116"
-                 viewBox="0 0 120 120"
-                 fill="none"
-                 xmlns="http://www.w3.org/2000/svg">
-
-                <defs>
-                    <linearGradient id="brainLeft" x1="20" y1="15" x2="58" y2="100"
-                                    gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#BAE6FD"/>
-                        <stop offset="35%" stop-color="#38BDF8"/>
-                        <stop offset="75%" stop-color="#1685C5"/>
-                        <stop offset="100%" stop-color="#164E85"/>
-                    </linearGradient>
-
-                    <linearGradient id="brainRight" x1="65" y1="15" x2="100" y2="100"
-                                    gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#E0F2FE"/>
-                        <stop offset="35%" stop-color="#60C9F2"/>
-                        <stop offset="75%" stop-color="#258FCB"/>
-                        <stop offset="100%" stop-color="#164E85"/>
-                    </linearGradient>
-
-                    <filter id="brainShadow" x="5" y="5" width="110" height="110">
-                        <feGaussianBlur stdDeviation="4"/>
-                    </filter>
-                </defs>
-
-                <ellipse cx="60" cy="101" rx="35" ry="7"
-                         fill="#020817" opacity=".45"
-                         filter="url(#brainShadow)"/>
-
-                <!-- Left hemisphere -->
-                <path
-                    d="M58 20
-                       C51 12 39 13 32 20
-                       C22 20 17 29 19 38
-                       C11 44 13 57 19 63
-                       C14 73 21 83 29 86
-                       C30 96 43 101 52 94
-                       L59 89 Z"
-                    fill="url(#brainLeft)"
-                    stroke="#BAE6FD"
-                    stroke-width="1.5"
-                    stroke-linejoin="round"
-                />
-
-                <!-- Right hemisphere -->
-                <path
-                    d="M62 20
-                       C69 12 81 13 88 20
-                       C98 20 103 29 101 38
-                       C109 44 107 57 101 63
-                       C106 73 99 83 91 86
-                       C90 96 77 101 68 94
-                       L61 89 Z"
-                    fill="url(#brainRight)"
-                    stroke="#BAE6FD"
-                    stroke-width="1.5"
-                    stroke-linejoin="round"
-                />
-
-                <path d="M60 19 C58 39 62 64 60 94"
-                      stroke="#E0F2FE"
-                      stroke-width="2.2"
-                      stroke-linecap="round"
-                      opacity=".85"/>
-
-                <!-- Left folds -->
-                <g stroke="#E0F2FE" stroke-width="2"
-                   stroke-linecap="round" opacity=".8">
-                    <path d="M29 31 C37 25 43 30 45 37"/>
-                    <path d="M20 48 C28 43 36 46 39 53"/>
-                    <path d="M24 67 C32 62 40 65 43 72"/>
-                    <path d="M35 84 C42 79 49 81 52 87"/>
-                    <path d="M43 22 C49 27 49 32 47 37"/>
-                    <path d="M31 57 C37 54 43 56 47 61"/>
-                </g>
-
-                <!-- Right folds -->
-                <g stroke="#E0F2FE" stroke-width="2"
-                   stroke-linecap="round" opacity=".8">
-                    <path d="M91 31 C83 25 77 30 75 37"/>
-                    <path d="M100 48 C92 43 84 46 81 53"/>
-                    <path d="M96 67 C88 62 80 65 77 72"/>
-                    <path d="M85 84 C78 79 71 81 68 87"/>
-                    <path d="M77 22 C71 27 71 32 73 37"/>
-                    <path d="M89 57 C83 54 77 56 73 61"/>
-                </g>
-
-                <!-- Highlights -->
-                <path d="M31 24 C39 17 48 19 53 27"
-                      stroke="white" stroke-width="3"
-                      stroke-linecap="round" opacity=".55"/>
-                <path d="M89 24 C81 17 72 19 67 27"
-                      stroke="white" stroke-width="3"
-                      stroke-linecap="round" opacity=".55"/>
-            </svg>
+            <img src="data:image/svg+xml;base64,__BRAIN__" width="178" alt="">
         </div>
     </div>
-    """,
+    """.replace("__BRAIN__", base64.b64encode(BRAIN_SVG.encode()).decode()),
     unsafe_allow_html=True,
 )
 
@@ -785,20 +686,22 @@ with tab1:
     st.caption(
         "Comparison of the evaluated architectures on the test dataset."
     )
-    st.dataframe(
-        style_table(BENCHMARK, highlight_first=True),
-        use_container_width=True,
-        hide_index=True,
+    st.markdown(
+        '<div class="bc-table">'
+        + style_table(BENCHMARK, highlight_first=True).hide(axis="index").to_html()
+        + "</div>",
+        unsafe_allow_html=True,
     )
 
 with tab2:
     st.caption(
         "Per-class precision, recall, F1-score, and support."
     )
-    st.dataframe(
-        style_table(METRICS),
-        use_container_width=True,
-        hide_index=True,
+    st.markdown(
+        '<div class="bc-table">'
+        + style_table(METRICS).hide(axis="index").to_html()
+        + "</div>",
+        unsafe_allow_html=True,
     )
 
 
