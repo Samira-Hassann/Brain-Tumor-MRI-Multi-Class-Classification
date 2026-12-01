@@ -34,17 +34,17 @@ CLASS_NAMES = ["glioma", "meningioma", "notumor", "pituitary"]
 
 CLASS_INFO = {
     "glioma": (
-        "Glioma Tumor",
+        "Glioma",
         "Tumor Detected",
         "A tumor that occurs in the brain and spinal cord, originating from glial cells.",
     ),
     "meningioma": (
-        "Meningioma Tumor",
+        "Meningioma",
         "Tumor Detected",
         "A typically slow-growing tumor arising from the meninges, the membranes surrounding the brain and spinal cord.",
     ),
     "notumor": (
-        "No Tumor (Normal)",
+        "No Tumor",
         "Normal Scan",
         "No distinct brain tumor pattern detected in the MRI scan.",
     ),
@@ -70,146 +70,244 @@ METRICS = pd.DataFrame([
 ])
 
 # ---------------------------------------------------------
-# Clean Bento Styling
+# Clean Medical UI Styling
 # ---------------------------------------------------------
 st.markdown(
     """
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
     html, body, [class*="css"] {
-        font-family: 'Inter', sans-serif;
-        color: #18181b;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        color: #1e293b;
     }
 
     .stApp {
-        background-color: #f4f6f9;
+        background: linear-gradient(180deg, #dcebfa 0%, #eef5fc 26%, #f5f9fe 100%);
     }
 
     .block-container {
-        max-width: 1140px;
-        padding-top: 1.5rem;
+        max-width: 1120px;
+        padding-top: 1.4rem;
         padding-bottom: 2.5rem;
     }
 
-    /* Slim top bar */
-    .navbar {
+    /* Header bar */
+    .bc-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        background: #ffffff;
-        border: 1px solid #e4e7ec;
-        border-radius: 14px;
-        padding: 14px 22px;
-        margin-bottom: 20px;
+        padding: 10px 6px 22px 6px;
+        flex-wrap: wrap;
+        gap: 12px;
     }
 
-    .brand-group {
+    .bc-brand {
         display: flex;
         align-items: center;
         gap: 12px;
     }
 
-    .brand-title {
-        font-size: 1.2rem;
-        font-weight: 700;
-        color: #111827;
-        margin: 0;
+    .bc-logo-box {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #ffffff;
+        border: 1px solid #bfdbfe;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.10);
     }
 
-    .brand-sub {
+    .bc-title {
+        margin: 0;
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #173a7a;
+        line-height: 1.1;
+    }
+
+    .bc-title span {
+        color: #2563eb;
+    }
+
+    .bc-sub {
+        margin: 3px 0 0 0;
         font-size: 0.82rem;
-        color: #6b7280;
-        margin: 0;
+        color: #475569;
+        font-weight: 500;
     }
 
-    .model-tag {
-        background: #eef2ff;
-        color: #3730a3;
-        border: 1px solid #c7d2fe;
-        font-size: 0.78rem;
+    .bc-tagline {
+        font-size: 0.92rem;
         font-weight: 600;
-        padding: 5px 12px;
-        border-radius: 8px;
+        color: #2b547e;
     }
 
-    /* Uniform cards */
+    /* Cards */
     div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #ffffff;
-        border: 1px solid #e4e7ec !important;
-        border-radius: 14px !important;
-        padding: 6px 8px;
+        background: #ffffff !important;
+        border: 1px solid #dbeafe !important;
+        border-radius: 22px !important;
+        padding: 16px 18px !important;
+        box-shadow: 0 10px 28px rgba(23, 58, 122, 0.06) !important;
     }
 
-    .result-pill {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 6px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        margin-bottom: 8px;
-    }
-
-    .result-pill.ok {
-        background: #ecfdf3;
-        color: #067647;
-        border: 1px solid #abefc6;
-    }
-
-    .result-pill.warn {
-        background: #fef3f2;
-        color: #b42318;
-        border: 1px solid #fecdca;
-    }
-
-    .result-name {
-        font-size: 1.35rem;
+    .card-pill-title {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 0.84rem;
         font-weight: 700;
-        color: #111827;
-        margin: 0 0 6px 0;
+        padding: 6px 14px;
+        border-radius: 999px;
+        margin-bottom: 14px;
     }
 
-    .result-copy {
-        font-size: 0.9rem;
-        color: #4b5563;
-        line-height: 1.5;
+    .diag-row {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        background: #f0f7ff;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 12px 16px;
         margin-bottom: 14px;
+    }
+
+    .diag-badge-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .diag-badge-icon.ok {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .diag-badge-icon.warn {
+        background: #dbeafe;
+        color: #1d4ed8;
+    }
+
+    .diag-main-name {
+        font-size: 1.35rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin: 0;
+        line-height: 1.2;
+    }
+
+    .diag-status-text {
+        font-size: 0.78rem;
+        font-weight: 700;
+        margin-top: 2px;
+    }
+
+    .diag-status-text.ok {
+        color: #15803d;
+    }
+
+    .diag-status-text.warn {
+        color: #b91c1c;
+    }
+
+    .conf-line {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .conf-label {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #475569;
+    }
+
+    .conf-val {
+        font-size: 1.55rem;
+        font-weight: 800;
+        color: #1d4ed8;
+    }
+
+    .diag-desc {
+        font-size: 0.88rem;
+        color: #475569;
+        line-height: 1.55;
+        margin-bottom: 16px;
+    }
+
+    .prob-grid-item {
+        margin-bottom: 10px;
+    }
+
+    .prob-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 4px;
+    }
+
+    .prob-track {
+        width: 100%;
+        height: 7px;
+        background: #e2e8f0;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .prob-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+        border-radius: 999px;
     }
 
     div[data-testid="stMetric"] {
         background: #ffffff;
-        border: 1px solid #e4e7ec;
-        border-radius: 12px;
-        padding: 12px 16px;
+        border: 1px solid #dbeafe;
+        border-radius: 16px;
+        padding: 14px 18px;
+        box-shadow: 0 6px 18px rgba(23, 58, 122, 0.05);
     }
 
-    .notice-bar {
-        background: #ffffff;
-        border: 1px solid #e4e7ec;
-        border-left: 4px solid #d97706;
-        border-radius: 10px;
-        padding: 12px 16px;
-        font-size: 0.84rem;
-        color: #374151;
-        margin-top: 18px;
+    .bc-footer {
+        text-align: center;
+        font-size: 0.8rem;
+        color: #64748b;
+        margin-top: 22px;
+        line-height: 1.6;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-# Top bar
+# Header
 st.markdown(
     """
-    <div class="navbar">
-        <div class="brand-group">
-            <span style="font-size:1.5rem;">🧠</span>
+    <div class="bc-header">
+        <div class="bc-brand">
+            <div class="bc-logo-box">🧠</div>
             <div>
-                <p class="brand-title">BrainCare AI</p>
-                <p class="brand-sub">Brain MRI Tumor Classification • Glioma, Meningioma, Pituitary, No Tumor</p>
+                <h1 class="bc-title">BrainCare <span>AI</span></h1>
+                <p class="bc-sub">Scan • Detect • Analyze</p>
             </div>
         </div>
-        <span class="model-tag">ResNet50 • 95.90% Acc</span>
+        <div class="bc-tagline">Clear Insight • Faster Review</div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -264,16 +362,15 @@ def predict(image_bytes: bytes):
 
 
 # ---------------------------------------------------------
-# Main Grid (Upload + Prediction)
+# Main Workspace
 # ---------------------------------------------------------
-col_upload, col_result = st.columns(2, gap="medium")
+left, right = st.columns([1, 1.15], gap="large")
 
-with col_upload:
+with left:
     with st.container(border=True):
-        st.markdown("#### 1. Upload MRI Scan")
-        st.caption("Accepted formats: JPG, JPEG, PNG")
+        st.markdown('<div class="card-pill-title">🖼️ MRI Scan Input</div>', unsafe_allow_html=True)
         uploaded = st.file_uploader(
-            "Upload MRI scan",
+            "Choose MRI image",
             type=["jpg", "jpeg", "png"],
             label_visibility="collapsed",
         )
@@ -281,18 +378,21 @@ with col_upload:
             img = Image.open(uploaded)
             st.image(
                 img,
-                caption=f"{uploaded.name} ({img.size[0]}×{img.size[1]})",
+                caption=f"{uploaded.name} • {img.size[0]} × {img.size[1]} px",
                 use_container_width=True,
             )
+        else:
+            st.caption("Upload a JPG, JPEG, or PNG brain MRI scan to begin analysis.")
 
-with col_result:
+with right:
     with st.container(border=True):
-        st.markdown("#### 2. Prediction & Probabilities")
+        st.markdown('<div class="card-pill-title">✨ Analysis Result</div>', unsafe_allow_html=True)
+
         if not uploaded:
-            st.caption("Upload a scan on the left to inspect the classification output.")
+            st.info("Upload a brain MRI scan on the left to view the prediction and class probabilities.")
         else:
             try:
-                with st.spinner("Running inference..."):
+                with st.spinner("Analyzing MRI scan..."):
                     probs = predict(uploaded.getvalue())
             except Exception as exc:  # noqa: BLE001
                 st.error(f"Could not analyze this image: {exc}")
@@ -301,38 +401,73 @@ with col_result:
             idx = int(np.argmax(probs))
             cls = CLASS_NAMES[idx]
             title, badge, desc = CLASS_INFO[cls]
-            pill_cls = "ok" if cls == "notumor" else "warn"
+            tone = "ok" if cls == "notumor" else "warn"
+            icon = "✓" if cls == "notumor" else "🧠"
 
-            st.markdown(f'<span class="result-pill {pill_cls}">{badge}</span>', unsafe_allow_html=True)
-            st.markdown(f'<p class="result-name">{title} ({probs[idx] * 100:.2f}%)</p>', unsafe_allow_html=True)
-            st.markdown(f'<p class="result-copy">{desc}</p>', unsafe_allow_html=True)
+            st.markdown(
+                f"""
+                <div class="diag-row">
+                    <div class="diag-badge-icon {tone}">{icon}</div>
+                    <div>
+                        <p class="diag-main-name">{title}</p>
+                        <div class="diag-status-text {tone}">{badge}</div>
+                    </div>
+                </div>
+                <div class="conf-line">
+                    <span class="conf-label">Confidence:</span>
+                    <span class="conf-val">{probs[idx] * 100:.1f}%</span>
+                </div>
+                <p class="diag-desc">{desc}</p>
+                """,
+                unsafe_allow_html=True,
+            )
 
-            st.divider()
-            for i in np.argsort(probs)[::-1]:
-                st.progress(float(probs[i]), text=f"{CLASS_NAMES[i]}: {probs[i] * 100:.2f}%")
+            sorted_indices = np.argsort(probs)[::-1]
+            c_left, c_right = st.columns(2, gap="medium")
+            for pos, i in enumerate(sorted_indices):
+                target_col = c_left if pos % 2 == 0 else c_right
+                pct = float(probs[i]) * 100.0
+                label = CLASS_NAMES[i].capitalize()
+                with target_col:
+                    st.markdown(
+                        f"""
+                        <div class="prob-grid-item">
+                            <div class="prob-meta">
+                                <span>{label}</span>
+                                <span>{pct:.1f}%</span>
+                            </div>
+                            <div class="prob-track">
+                                <div class="prob-fill" style="width: {min(pct, 100.0):.2f}%;"></div>
+                            </div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
 
 # ---------------------------------------------------------
-# Evaluation Section
+# Model Performance Section
 # ---------------------------------------------------------
-st.markdown("### Evaluation Summary")
-
-m1, m2, m3 = st.columns(3, gap="medium")
-m1.metric("Test Accuracy", "95.90%")
-m2.metric("Macro F1-Score", "0.9579")
-m3.metric("Test Loss", "0.3566")
+st.markdown("### Model Performance")
+c1, c2, c3 = st.columns(3, gap="medium")
+c1.metric("Test Accuracy", "95.90%")
+c2.metric("Macro F1-Score", "0.9579")
+c3.metric("Test Loss", "0.3566")
 
 st.write("")
 with st.container(border=True):
-    t1, t2 = st.tabs(["Model Benchmark", "ResNet50 Class Metrics"])
-    with t1:
+    tab1, tab2 = st.tabs(["🏆 Model Benchmark", "📈 ResNet50 Per-Class Metrics"])
+    with tab1:
+        st.caption("Comparison of the evaluated architectures on the test dataset.")
         st.dataframe(BENCHMARK, use_container_width=True, hide_index=True)
-    with t2:
+    with tab2:
+        st.caption("Per-class precision, recall, F1-score, and support.")
         st.dataframe(METRICS, use_container_width=True, hide_index=True)
 
 st.markdown(
     """
-    <div class="notice-bar">
-        <strong>Disclaimer:</strong> Educational and research use only. Not intended for clinical diagnosis or medical decisions.
+    <div class="bc-footer">
+        <strong>For education and research demonstration only.</strong> BrainCare AI does not provide medical
+        diagnosis or clinical advice; always consult a qualified healthcare professional.
     </div>
     """,
     unsafe_allow_html=True,
