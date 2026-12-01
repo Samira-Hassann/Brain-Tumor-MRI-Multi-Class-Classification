@@ -447,6 +447,26 @@ st.markdown(
     button[data-baseweb="tab"] p { color: #2563EB; font-weight: 700; }
     div[data-baseweb="tab-border"] { background: #BFDBFE !important; }
 
+    /* Force light colours even if Streamlit is in dark mode */
+    :root, .stApp { color-scheme: light; }
+    [data-testid="stSidebar"] h3, [data-testid="stHeader"] *, [data-testid="stHeading"] * {
+        color: #1E3A8A !important;
+    }
+    .st-key-card_upload, .st-key-card_result {
+        background: #FFFFFF !important;
+        border: 1px solid #BFDBFE !important;
+        border-radius: 18px !important;
+    }
+    .bc-info {
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        color: #1D4ED8;
+    }
+    .bc-table table { width: 100%; }
+
     .bc-note {
         text-align: center;
         color: #2563EB;
@@ -494,21 +514,20 @@ with st.sidebar:
 # ---------------------------------------------------------
 st.markdown(
     """
-    <div class="bc-hero">
-        <div>
-            <div class="bc-tag">RESNET50 • BRAIN MRI CLASSIFIER</div>
-            <h1>BrainCare <span>AI</span></h1>
-            <p>
-                Upload a brain MRI scan to classify <strong>Glioma</strong>,
-                <strong>Meningioma</strong>, <strong>Pituitary Tumor</strong>,
-                or <strong>No Tumor</strong> with class probability scores.
-            </p>
-        </div>
-
-        <div class="brain-svg-wrap" aria-hidden="true">
-            <img src="data:image/svg+xml;base64,__BRAIN__" width="178" alt="">
-        </div>
-    </div>
+<div class="bc-hero">
+<div>
+<div class="bc-tag">RESNET50 • BRAIN MRI CLASSIFIER</div>
+<h1>BrainCare <span>AI</span></h1>
+<p>
+Upload a brain MRI scan to classify <strong>Glioma</strong>,
+<strong>Meningioma</strong>, <strong>Pituitary Tumor</strong>,
+or <strong>No Tumor</strong> with class probability scores.
+</p>
+</div>
+<div class="brain-svg-wrap" aria-hidden="true">
+<img src="data:image/svg+xml;base64,__BRAIN__" width="178" alt="">
+</div>
+</div>
     """.replace("__BRAIN__", base64.b64encode(BRAIN_SVG.encode()).decode()),
     unsafe_allow_html=True,
 )
@@ -585,7 +604,7 @@ def predict(image_bytes: bytes):
 left, right = st.columns([1, 1.15], gap="large")
 
 with left:
-    with st.container(border=True):
+    with st.container(border=True, key="card_upload"):
         st.subheader("Upload MRI Scan")
 
         uploaded = st.file_uploader(
@@ -608,12 +627,14 @@ with left:
 
 
 with right:
-    with st.container(border=True):
+    with st.container(border=True, key="card_result"):
         st.subheader("Analysis Result")
 
         if not uploaded:
-            st.info(
-                "Upload a brain MRI image on the left to see the classification here."
+            st.markdown(
+                '<div class="bc-info">Upload a brain MRI image on the left '
+                "to see the classification here.</div>",
+                unsafe_allow_html=True,
             )
         else:
             try:
