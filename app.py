@@ -81,54 +81,96 @@ METRICS = pd.DataFrame([
 # CUSTOM CSS
 # =========================================================
 
+
 st.markdown("""
 <style>
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+/* =========================================
+   1. GLOBAL THEME
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --navy: #142B4A;
+    --primary: #17365D;
     --blue: #3978D5;
-    --light-blue: #EAF2FF;
-    --bg: #F5F8FC;
-    --text: #24364B;
+    --blue-light: #EAF2FF;
+    --background: #F4F7FC;
+    --white: #FFFFFF;
+    --text: #25364B;
     --muted: #8291A5;
-    --border: #E6ECF3;
+    --border: #E5EBF3;
+    --green: #219568;
+    --red: #D95757;
+}
+
+html, body, [class*="css"], [data-testid="stAppViewContainer"] {
+    font-family: 'Poppins', sans-serif !important;
 }
 
 .stApp {
-    background: var(--bg);
-    font-family: 'Inter', sans-serif;
+    background: var(--background) !important;
+    color: var(--text) !important;
+}
+
+[data-testid="stHeader"] {
+    background: transparent !important;
+}
+
+[data-testid="stToolbar"] {
+    right: 1rem;
 }
 
 .block-container {
-    max-width: 1450px;
-    padding: 2rem 3rem 3rem 3rem;
+    max-width: 1450px !important;
+    padding: 2rem 3rem 3rem !important;
 }
 
-/* Sidebar */
+/* Force light appearance */
+
+html {
+    color-scheme: light !important;
+}
+
+/* =========================================
+   2. SIDEBAR
+========================================= */
 
 [data-testid="stSidebar"] {
-    background: #FFFFFF;
-    border-right: 1px solid var(--border);
+    background: #FFFFFF !important;
+    border-right: 1px solid var(--border) !important;
 }
 
 [data-testid="stSidebar"] > div:first-child {
-    padding-top: 2rem;
+    background: #FFFFFF !important;
+}
+
+[data-testid="stSidebar"] * {
+    font-family: 'Poppins', sans-serif !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: var(--text);
+}
+
+[data-testid="stSidebar"] label {
+    color: var(--text) !important;
+    font-weight: 500 !important;
+    font-size: 13px !important;
 }
 
 .sidebar-logo {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 12px 5px 28px 5px;
+    padding: 12px 5px 28px;
 }
 
 .logo-icon {
     width: 48px;
     height: 48px;
     border-radius: 15px;
-    background: linear-gradient(135deg, #3978D5, #72A8F5);
+    background: linear-gradient(135deg, #3978D5, #79A9EF);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -136,8 +178,8 @@ st.markdown("""
 }
 
 .logo-title {
-    color: var(--navy);
-    font-size: 21px;
+    color: var(--primary) !important;
+    font-size: 20px;
     font-weight: 800;
 }
 
@@ -148,12 +190,12 @@ st.markdown("""
 .logo-subtitle {
     color: var(--muted);
     font-size: 9px;
-    letter-spacing: 2px;
+    letter-spacing: 1.8px;
     margin-top: 3px;
 }
 
 .sidebar-label {
-    color: #A0AABB;
+    color: #9AA8BA !important;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.5px;
@@ -161,104 +203,153 @@ st.markdown("""
 }
 
 .sidebar-info {
-    background: #F1F6FD;
-    border-radius: 13px;
-    padding: 15px;
+    background: #F0F5FC;
+    border: 1px solid #E4ECF8;
+    border-radius: 14px;
+    padding: 16px;
     margin-top: 25px;
-    font-size: 12px;
-    color: #63748B;
-    line-height: 1.7;
+    font-size: 11px;
+    color: #63748B !important;
+    line-height: 1.9;
 }
 
-/* Header */
+/* Sidebar radio navigation */
+
+[data-testid="stSidebar"] [data-testid="stRadio"] > div {
+    gap: 8px;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    background: #FFFFFF;
+    border-radius: 10px;
+    padding: 9px 12px;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
+    background: #F0F5FC;
+}
+
+/* =========================================
+   3. PAGE HEADER
+========================================= */
 
 .top-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 28px;
+    margin-bottom: 30px;
 }
 
 .page-title {
-    font-size: 30px;
-    font-weight: 800;
-    color: var(--navy);
+    font-size: 30px !important;
+    font-weight: 800 !important;
+    color: var(--primary) !important;
+    letter-spacing: -0.8px;
     margin: 0;
 }
 
 .page-description {
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--muted) !important;
+    font-size: 12px;
     margin-top: 7px;
 }
 
 .system-status {
-    background: #E6F7EF;
-    color: #218354;
+    background: #E6F6ED;
+    color: #218354 !important;
     padding: 9px 15px;
     border-radius: 30px;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
-/* Cards */
+/* =========================================
+   4. CARDS
+========================================= */
 
 .card {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 18px;
+    background: #FFFFFF !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 18px !important;
     padding: 23px;
     margin-bottom: 18px;
-    box-shadow: 0 3px 15px rgba(35, 63, 100, 0.025);
+    box-shadow: 0 4px 18px rgba(25, 55, 90, 0.035);
 }
 
 .card-title {
     font-size: 16px;
-    color: var(--navy);
+    color: var(--primary) !important;
     font-weight: 700;
-    margin-bottom: 5px;
+    margin-bottom: 6px;
 }
 
 .card-subtitle {
-    color: var(--muted);
+    color: var(--muted) !important;
     font-size: 11px;
     margin-bottom: 20px;
 }
 
-/* Upload */
+/* =========================================
+   5. UPLOAD AREA
+========================================= */
 
 .upload-hint {
-    background: #F5F9FF;
-    border: 1.5px dashed #A9C6ED;
+    background: #F4F8FE !important;
+    border: 1.5px dashed #A9C6ED !important;
     border-radius: 15px;
-    padding: 27px 15px;
+    padding: 30px 15px;
     text-align: center;
     margin-bottom: 12px;
 }
 
 .upload-icon {
-    font-size: 35px;
+    font-size: 36px;
     margin-bottom: 10px;
 }
 
 .upload-title {
-    color: var(--navy);
+    color: var(--primary) !important;
     font-size: 14px;
     font-weight: 700;
 }
 
 .upload-text {
-    color: var(--muted);
+    color: var(--muted) !important;
     font-size: 11px;
     margin-top: 6px;
 }
 
-/* Result */
+/* File uploader */
+
+[data-testid="stFileUploader"] {
+    background: #FFFFFF !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+    padding: 12px !important;
+}
+
+[data-testid="stFileUploader"] section {
+    background: #F8FAFD !important;
+    border: 1px dashed #C7D6EA !important;
+    border-radius: 10px !important;
+}
+
+[data-testid="stFileUploader"] button {
+    background: #3978D5 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 8px !important;
+}
+
+/* =========================================
+   6. ANALYSIS RESULTS
+========================================= */
 
 .result-normal {
-    background: #E8F8EF;
-    color: #218354;
-    padding: 8px 13px;
+    background: #E8F7EF !important;
+    color: #218354 !important;
+    padding: 8px 14px;
     border-radius: 8px;
     font-size: 11px;
     font-weight: 700;
@@ -266,9 +357,9 @@ st.markdown("""
 }
 
 .result-tumor {
-    background: #FFF0ED;
-    color: #D65A4A;
-    padding: 8px 13px;
+    background: #FFF0ED !important;
+    color: #D95757 !important;
+    padding: 8px 14px;
     border-radius: 8px;
     font-size: 11px;
     font-weight: 700;
@@ -276,129 +367,221 @@ st.markdown("""
 }
 
 .result-name {
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 800;
-    color: var(--navy);
-    margin: 16px 0 9px 0;
+    color: var(--primary) !important;
+    margin: 17px 0 9px;
 }
 
 .result-description {
-    font-size: 12px;
-    color: #718096;
-    line-height: 1.8;
+    font-size: 11px;
+    color: #718096 !important;
+    line-height: 1.9;
 }
 
 .confidence-box {
-    background: #F4F8FE;
+    background: #F0F5FD !important;
+    border: 1px solid #E5EDFA;
     border-radius: 14px;
     padding: 17px;
     margin: 18px 0;
 }
 
 .confidence-label {
-    color: var(--muted);
-    font-size: 11px;
+    color: var(--muted) !important;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
 }
 
 .confidence-value {
-    color: var(--blue);
-    font-size: 29px;
+    color: var(--blue) !important;
+    font-size: 30px;
     font-weight: 800;
     margin-top: 5px;
 }
 
-/* Probability */
+/* =========================================
+   7. PROBABILITY BARS
+========================================= */
 
 .probability-row {
-    margin: 13px 0;
+    margin: 15px 0;
 }
 
 .probability-header {
     display: flex;
     justify-content: space-between;
     font-size: 11px;
-    margin-bottom: 7px;
-    color: var(--text);
+    margin-bottom: 8px;
+    color: var(--text) !important;
+}
+
+.probability-header b {
+    color: var(--primary) !important;
 }
 
 .probability-track {
     height: 8px;
-    background: #EDF1F6;
+    background: #E9EEF5 !important;
     border-radius: 20px;
     overflow: hidden;
 }
 
 .probability-fill {
     height: 100%;
-    background: linear-gradient(90deg, #3978D5, #80B3F7);
+    background: linear-gradient(90deg, #3978D5, #80B3F7) !important;
     border-radius: 20px;
 }
 
-/* Metrics */
+/* =========================================
+   8. METRICS
+========================================= */
 
 .metric-card {
-    background: white;
+    background: #FFFFFF !important;
     border: 1px solid var(--border);
     border-radius: 15px;
-    padding: 19px;
+    padding: 20px;
+    box-shadow: 0 3px 15px rgba(25, 55, 90, 0.025);
 }
 
 .metric-label {
-    color: var(--muted);
-    font-size: 11px;
+    color: var(--muted) !important;
+    font-size: 10px;
     font-weight: 600;
+    letter-spacing: 0.5px;
 }
 
 .metric-value {
-    font-size: 26px;
+    font-size: 27px;
     font-weight: 800;
-    color: var(--navy);
+    color: var(--primary) !important;
     margin-top: 9px;
 }
 
-/* Disclaimer */
+/* =========================================
+   9. TABS
+========================================= */
+
+[data-testid="stTabs"] {
+    margin-top: 20px;
+}
+
+[data-testid="stTabs"] button {
+    color: #78899F !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stTabs"] button[aria-selected="true"] {
+    color: #3978D5 !important;
+    border-bottom-color: #3978D5 !important;
+}
+
+[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
+    background: #3978D5 !important;
+}
+
+/* =========================================
+   10. DATAFRAMES
+========================================= */
+
+[data-testid="stDataFrame"] {
+    background: #FFFFFF !important;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+/* =========================================
+   11. STREAMLIT DEFAULT TEXT
+========================================= */
+
+.stMarkdown p,
+.stMarkdown li {
+    color: var(--text);
+}
+
+h1, h2, h3, h4 {
+    color: var(--primary) !important;
+    font-family: 'Poppins', sans-serif !important;
+}
+
+p, label, span, button, input {
+    font-family: 'Poppins', sans-serif !important;
+}
+
+[data-testid="stCaptionContainer"] {
+    color: var(--muted) !important;
+}
+
+/* =========================================
+   12. BUTTONS
+========================================= */
+
+.stButton button {
+    background: #3978D5 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 9px !important;
+    font-weight: 600 !important;
+}
+
+.stButton button:hover {
+    background: #2865BD !important;
+    color: #FFFFFF !important;
+}
+
+/* =========================================
+   13. DISCLAIMER & FOOTER
+========================================= */
 
 .disclaimer {
-    background: #FFF8E8;
-    border: 1px solid #F4E6C3;
-    color: #856D38;
+    background: #FFF8E8 !important;
+    border: 1px solid #F1E4C5;
+    color: #856D38 !important;
     border-radius: 13px;
-    padding: 15px 18px;
-    font-size: 11px;
-    line-height: 1.8;
+    padding: 16px 19px;
+    font-size: 10px;
+    line-height: 1.9;
     margin-top: 25px;
 }
 
 .footer {
     text-align: center;
-    color: #9AA7B7;
+    color: #9AA7B7 !important;
     font-size: 10px;
     padding: 25px 0 5px;
 }
 
-/* Streamlit overrides */
+/* =========================================
+   14. RESPONSIVE
+========================================= */
 
-.stButton button {
-    border-radius: 10px;
-}
+@media (max-width: 768px) {
 
-[data-testid="stFileUploader"] {
-    border-radius: 12px;
-}
+    .block-container {
+        padding: 1.2rem 1rem 2rem !important;
+    }
 
-[data-testid="stMetric"] {
-    background: white;
-    border: 1px solid var(--border);
-    padding: 15px;
-    border-radius: 13px;
-}
+    .page-title {
+        font-size: 23px !important;
+    }
 
-div[data-testid="stTabs"] button {
-    font-weight: 600;
-}
+    .top-header {
+        align-items: flex-start;
+        gap: 12px;
+    }
 
-hr {
-    border-color: var(--border);
+    .system-status {
+        font-size: 9px;
+    }
+
+    .card {
+        padding: 16px;
+    }
 }
 
 </style>
