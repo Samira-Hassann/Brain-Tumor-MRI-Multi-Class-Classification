@@ -1,12 +1,14 @@
 
 import os
 import html
+
 import gdown
 import numpy as np
 import pandas as pd
 import streamlit as st
-from PIL import Image
 import tensorflow as tf
+
+from PIL import Image
 from tensorflow.keras.applications.resnet50 import preprocess_input
 
 
@@ -23,9 +25,10 @@ st.set_page_config(
 
 
 # =========================================================
-# 2. CONSTANTS & MODEL CONFIGURATION
+# 2. MODEL CONFIGURATION
 # =========================================================
-MODEL_FILE_ID = "1YGD7e-MkYiSZbwtVMMOTzIXa4FyZqcrq"
+
+MODEL_FILE_ID = "1PMZpiT6D1Pk0a-Em4ZlCkWGe_dT6pMz5"
 MODEL_URL = f"https://drive.google.com/uc?id={MODEL_FILE_ID}"
 MODEL_LOCAL_PATH = "ResNet50_best.keras"
 
@@ -35,13 +38,18 @@ CLASS_NAMES = [
     "glioma",
     "meningioma",
     "notumor",
-    "pituitary"
+    "pituitary",
 ]
+
+
+# =========================================================
+# 3. CLASS INFORMATION
+# =========================================================
 
 CLASS_INFO = {
     "glioma": {
         "title": "Glioma Tumor",
-        "badge": "🟠 Tumor Detected",
+        "badge": "Tumor Detected",
         "description": (
             "A type of tumor that occurs in the brain and spinal cord, "
             "originating from glial cells."
@@ -49,12 +57,11 @@ CLASS_INFO = {
         "test_f1": "0.9220",
         "test_precision": "0.9970",
         "test_recall": "0.8575",
-        "icon": "🧠",
     },
 
     "meningioma": {
         "title": "Meningioma Tumor",
-        "badge": "🟡 Tumor Detected",
+        "badge": "Tumor Detected",
         "description": (
             "A typically slow-growing tumor arising from the meninges, "
             "the membranes that surround the brain and spinal cord."
@@ -62,24 +69,22 @@ CLASS_INFO = {
         "test_f1": "0.9510",
         "test_precision": "0.9282",
         "test_recall": "0.9749",
-        "icon": "🔬",
     },
 
     "notumor": {
         "title": "No Tumor (Normal)",
-        "badge": "🟢 Normal Scan",
+        "badge": "Normal Scan",
         "description": (
             "No distinct brain tumor pattern detected in the MRI scan."
         ),
         "test_f1": "0.9697",
         "test_precision": "0.9412",
         "test_recall": "1.0000",
-        "icon": "🛡️",
     },
 
     "pituitary": {
         "title": "Pituitary Tumor",
-        "badge": "🔵 Tumor Detected",
+        "badge": "Tumor Detected",
         "description": (
             "Abnormal growths that develop in the pituitary gland, "
             "often affecting hormone regulation."
@@ -87,10 +92,13 @@ CLASS_INFO = {
         "test_f1": "0.9889",
         "test_precision": "0.9780",
         "test_recall": "1.0000",
-        "icon": "🧠",
     },
 }
 
+
+# =========================================================
+# 4. BENCHMARK DATA
+# =========================================================
 
 BENCHMARK_SUMMARY = [
     {
@@ -157,15 +165,15 @@ METRICS_DATA = [
 
 
 # =========================================================
-# 3. CUSTOM CSS
+# 5. CUSTOM CSS
 # =========================================================
 
-st.markdown("""
+st.html("""
 <style>
 
-/* -------------------------
-   Global
-------------------------- */
+@import url(
+'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap'
+);
 
 :root {
     --navy: #15366d;
@@ -185,8 +193,8 @@ st.markdown("""
 html, body, [data-testid="stAppViewContainer"] {
     background: linear-gradient(
         180deg,
-        #edf4ff 0%,
-        #e8f1ff 65%,
+        #eef5ff 0%,
+        #e8f1ff 60%,
         #dceaff 100%
     );
 }
@@ -195,36 +203,36 @@ html, body, [data-testid="stAppViewContainer"] {
     background: transparent;
 }
 
-[data-testid="stMain"] {
-    background: transparent;
+[data-testid="stToolbar"] {
+    right: 1rem;
 }
 
 .block-container {
-    max-width: 1450px;
-    padding: 0 2.2rem 2rem;
+    max-width: 1460px;
+    padding: 0 2.1rem 2rem;
 }
 
-/* -------------------------
-   Header
-------------------------- */
+/* =========================================
+   HEADER
+========================================= */
 
 .hero {
     position: relative;
-    width: calc(100% + 4.4rem);
-    margin-left: -2.2rem;
-    margin-right: -2.2rem;
-    margin-top: -1rem;
-    margin-bottom: 24px;
-    min-height: 185px;
+    overflow: hidden;
 
-    padding: 25px 5%;
+    width: calc(100% + 4.2rem);
+    margin-left: -2.1rem;
+    margin-right: -2.1rem;
+    margin-top: -1rem;
+    margin-bottom: 25px;
+
+    min-height: 185px;
+    padding: 20px 5%;
 
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-
-    overflow: hidden;
 
     background: linear-gradient(
         105deg,
@@ -239,13 +247,13 @@ html, body, [data-testid="stAppViewContainer"] {
 .hero::before {
     content: "";
     position: absolute;
-    width: 65%;
-    height: 180px;
+    width: 62%;
+    height: 190px;
     left: -5%;
-    bottom: -105px;
+    bottom: -110px;
 
-    border-radius: 50%;
     background: rgba(255,255,255,.45);
+    border-radius: 50%;
     transform: rotate(-8deg);
 }
 
@@ -253,41 +261,38 @@ html, body, [data-testid="stAppViewContainer"] {
     content: "";
     position: absolute;
     width: 55%;
-    height: 150px;
-    right: -10%;
-    bottom: -95px;
+    height: 170px;
+    right: -8%;
+    bottom: -115px;
 
+    background: rgba(110,165,235,.25);
     border-radius: 50%;
-    background: rgba(115,171,239,.23);
 }
 
 .brand {
-    display: flex;
-    align-items: center;
-    gap: 18px;
     position: relative;
     z-index: 2;
+
+    display: flex;
+    align-items: center;
+    gap: 17px;
 }
 
 .brand-icon {
-    width: 105px;
-    height: 105px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 76px;
-    filter: drop-shadow(0 7px 9px rgba(47,111,224,.2));
+    width: 100px;
+    height: 110px;
+    flex-shrink: 0;
 }
 
 .brand-title {
-    color: var(--navy);
-    font-size: clamp(2.2rem, 4vw, 3.2rem);
+    margin: 0;
+
+    font-size: clamp(2rem, 4vw, 3.2rem);
     font-weight: 700;
     line-height: 1.1;
     letter-spacing: -1px;
-    margin: 0;
+
+    color: var(--navy);
 }
 
 .brand-title span {
@@ -296,10 +301,11 @@ html, body, [data-testid="stAppViewContainer"] {
 
 .brand-subtitle {
     margin-top: 7px;
-    font-size: 1rem;
     color: #26406f;
-    letter-spacing: .12em;
+
+    font-size: 1rem;
     font-weight: 500;
+    letter-spacing: .12em;
 }
 
 .hero-right {
@@ -308,13 +314,13 @@ html, body, [data-testid="stAppViewContainer"] {
 
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 22px;
 }
 
 .tagline {
-    font-size: 1.25rem;
-    font-style: italic;
     color: #24427a;
+    font-size: 1.2rem;
+    font-style: italic;
     white-space: nowrap;
 }
 
@@ -322,36 +328,38 @@ html, body, [data-testid="stAppViewContainer"] {
     color: var(--blue);
 }
 
-.brain-art {
-    font-size: 100px;
-    filter: drop-shadow(0 10px 15px rgba(47,111,224,.2));
+.hero-brain {
+    width: 155px;
+    height: 145px;
+    filter: drop-shadow(0 10px 12px rgba(47,111,224,.2));
 }
 
-/* -------------------------
-   Intro
-------------------------- */
+/* =========================================
+   INTRO
+========================================= */
 
 .intro {
     color: var(--muted);
-    font-size: .98rem;
+    font-size: .96rem;
     line-height: 1.8;
-    margin: 0 0 20px;
+    margin-bottom: 20px;
 }
 
 .intro strong {
     color: var(--navy);
 }
 
-/* -------------------------
-   Main Cards
-------------------------- */
+/* =========================================
+   MAIN CARDS
+========================================= */
 
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: rgba(250,252,255,.88);
-    border: 1px solid rgba(255,255,255,.95);
-    border-radius: 34px;
+    background: rgba(250,252,255,.9) !important;
 
-    padding: 20px;
+    border: 1px solid rgba(255,255,255,.95) !important;
+    border-radius: 34px !important;
+
+    padding: 20px !important;
 
     box-shadow:
         0 2px 0 rgba(255,255,255,.95) inset,
@@ -359,91 +367,95 @@ html, body, [data-testid="stAppViewContainer"] {
         0 4px 16px rgba(47,111,224,.05);
 }
 
-/* -------------------------
-   Section Titles
-------------------------- */
+/* =========================================
+   SECTION LABEL
+========================================= */
 
 .section-title {
-    color: var(--navy);
-    font-size: 1.25rem;
-    font-weight: 600;
-
     display: inline-flex;
     align-items: center;
     gap: 11px;
 
     background: #e3edfd;
+    color: var(--navy);
+
     padding: 10px 24px;
     border-radius: 50px;
 
-    margin-bottom: 16px;
+    font-size: 1.18rem;
+    font-weight: 600;
+
+    margin-bottom: 15px;
 }
 
-.section-title span {
-    font-size: 1.4rem;
+.section-title svg {
+    width: 25px;
+    height: 25px;
 }
 
-/* -------------------------
-   Upload Card
-------------------------- */
+/* =========================================
+   UPLOAD ILLUSTRATION
+========================================= */
+
+.upload-frame {
+    min-height: 365px;
+
+    border: 2px dashed #b6cfe3;
+    border-radius: 28px;
+
+    background: rgba(255,255,255,.35);
+
+    padding: 22px 18px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+}
+
+.upload-art {
+    width: 205px;
+    height: 175px;
+    margin-bottom: 8px;
+}
 
 .upload-heading {
     color: var(--navy);
-    font-size: 1.8rem;
+    font-size: 1.75rem;
     font-weight: 600;
-    text-align: center;
     margin: 0;
 }
 
 .upload-description {
-    text-align: center;
+    max-width: 34ch;
     color: var(--muted);
     font-size: 1rem;
-    line-height: 1.7;
-    max-width: 340px;
-    margin: 8px auto 18px;
+    line-height: 1.65;
+    margin: 8px auto 15px;
 }
 
-.upload-art {
-    min-height: 175px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    gap: 5px;
+.upload-caption {
+    color: #7c8da9;
+    font-size: .83rem;
+    margin-top: 10px;
 }
 
-.upload-brain {
-    font-size: 105px;
-    filter: drop-shadow(0 8px 12px rgba(47,111,224,.2));
-}
+/* =========================================
+   STREAMLIT FILE UPLOADER
+========================================= */
 
-.upload-icon {
-    font-size: 30px;
-    background: linear-gradient(135deg,#3478df,#4aa8ed);
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    margin-top: -38px;
-    margin-left: 85px;
-    border: 3px solid #edf5ff;
-}
-
-/* File uploader */
 [data-testid="stFileUploader"] {
     width: 100%;
+    margin-top: 8px;
 }
 
 [data-testid="stFileUploader"] section {
-    background: rgba(237,245,255,.65);
+    background: #f0f6ff;
     border: 2px dashed #b6cfe3;
-    border-radius: 25px;
-    padding: 22px 15px;
+    border-radius: 22px;
+    padding: 15px;
 }
 
 [data-testid="stFileUploader"] section:hover {
@@ -452,7 +464,12 @@ html, body, [data-testid="stAppViewContainer"] {
 }
 
 [data-testid="stFileUploader"] button {
-    background: linear-gradient(100deg,#2d65d2,#4ca9e9);
+    background: linear-gradient(
+        100deg,
+        #2d65d2,
+        #4ca9e9
+    );
+
     color: white;
     border: none;
     border-radius: 50px;
@@ -463,133 +480,159 @@ html, body, [data-testid="stAppViewContainer"] {
     color: var(--muted);
 }
 
-/* Uploaded image */
+/* =========================================
+   PREVIEW IMAGE
+========================================= */
+
 [data-testid="stImage"] img {
     border-radius: 20px;
-    box-shadow: 0 12px 25px -12px rgba(20,52,107,.3);
+    box-shadow: 0 15px 30px -14px rgba(20,52,107,.35);
 }
 
-/* -------------------------
-   Result
-------------------------- */
+/* =========================================
+   RESULT CARD
+========================================= */
 
 .result-placeholder {
-    min-height: 280px;
+    min-height: 310px;
 
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
 
     text-align: center;
     color: var(--muted);
-    gap: 10px;
+    padding: 20px;
 }
 
-.placeholder-icon {
-    font-size: 90px;
-    filter: drop-shadow(0 8px 12px rgba(47,111,224,.2));
+.placeholder-art {
+    width: 175px;
+    height: 175px;
+    margin-bottom: 12px;
 }
 
 .result-heading {
     color: var(--navy);
-    font-size: 2rem;
-    font-weight: 700;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.result-placeholder p {
+    max-width: 34ch;
+    line-height: 1.7;
+    font-size: .95rem;
     margin: 0;
 }
 
+/* =========================================
+   CLASSIFICATION
+========================================= */
+
 .result-badge {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
 
+    padding: 12px 15px;
     background: #e0ebfc;
-    padding: 13px 18px;
-    border-radius: 20px;
+    border-radius: 22px;
 
-    color: var(--navy);
-    font-size: 1.1rem;
-    font-weight: 600;
-
-    width: 100%;
+    min-height: 82px;
 }
 
 .result-icon {
-    width: 60px;
-    height: 60px;
-    min-width: 60px;
+    width: 65px;
+    height: 65px;
+    flex-shrink: 0;
 
     border-radius: 50%;
+
+    background: linear-gradient(
+        145deg,
+        #4b9bf0,
+        #1e62d0
+    );
+
     display: flex;
     align-items: center;
     justify-content: center;
+}
 
-    background: linear-gradient(145deg,#4b9bf0,#1e62d0);
-    color: white;
-    font-size: 31px;
+.result-icon svg {
+    width: 39px;
+    height: 39px;
+}
 
-    box-shadow: 0 8px 14px -6px rgba(29,78,216,.5);
+.result-name {
+    color: var(--navy);
+    font-size: clamp(1.2rem, 2vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1.2;
 }
 
 .result-confidence {
-    margin: 15px 0 8px;
-    font-size: 1.1rem;
+    margin: 14px 0 8px;
     color: var(--text);
+    font-size: 1.1rem;
 }
 
 .result-confidence strong {
-    font-size: 2.5rem;
     color: var(--blue);
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
     font-weight: 700;
-}
-
-.result-description {
-    font-size: .98rem;
-    color: #253d67;
-    line-height: 1.8;
-    margin-top: 12px;
 }
 
 .result-status {
     display: inline-block;
-    padding: 7px 14px;
-    border-radius: 50px;
+    padding: 7px 13px;
     background: #e5efff;
     color: #275da9;
-    font-size: .88rem;
+    border-radius: 50px;
+    font-size: .85rem;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
 }
 
-/* -------------------------
-   Probability Tray
-------------------------- */
+.result-description {
+    color: #253d67;
+    font-size: .92rem;
+    line-height: 1.7;
+    margin-top: 5px;
+}
+
+/* =========================================
+   PROBABILITY TRAY
+========================================= */
 
 .probability-tray {
     background: #e1edfd;
     border-radius: 24px;
-    padding: 20px 22px;
-    margin-top: 18px;
+
+    padding: 18px 21px;
+    margin-top: 17px;
 }
 
 .tray-title {
     color: var(--navy);
+    font-size: 1.02rem;
     font-weight: 600;
-    font-size: 1.05rem;
-    margin-bottom: 16px;
+    margin-bottom: 13px;
 }
 
 .prob-row {
-    margin-bottom: 13px;
+    margin-bottom: 12px;
 }
 
 .prob-label {
     display: flex;
     justify-content: space-between;
-    align-items: center;
-    color: #536b91;
-    font-size: .88rem;
-    margin-bottom: 6px;
+
+    color: var(--muted);
+    font-size: .85rem;
+
+    margin-bottom: 5px;
 }
 
 .prob-label.best {
@@ -598,8 +641,7 @@ html, body, [data-testid="stAppViewContainer"] {
 }
 
 .prob-track {
-    height: 9px;
-    width: 100%;
+    height: 8px;
     background: #f6f9ff;
     border-radius: 50px;
     overflow: hidden;
@@ -615,41 +657,62 @@ html, body, [data-testid="stAppViewContainer"] {
     background: linear-gradient(90deg,#2d5fd4,#4aa8f2);
 }
 
-/* -------------------------
-   Metrics Cards
-------------------------- */
+/* =========================================
+   SHIELD TRAY
+========================================= */
+
+.shield-tray {
+    min-height: 105px;
+    margin-top: 14px;
+
+    border-radius: 23px;
+    background: #e1edfd;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shield-art {
+    width: 225px;
+    height: 115px;
+}
+
+/* =========================================
+   PERFORMANCE
+========================================= */
+
+.benchmark-title {
+    color: var(--navy);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 25px 0 16px;
+}
 
 .metric-box {
-    background: #e7f0ff;
+    background: #e5efff;
     border-radius: 20px;
-    padding: 17px 12px;
+    padding: 17px 10px;
     text-align: center;
     height: 100%;
 }
 
 .metric-label {
-    font-size: .85rem;
     color: var(--muted);
+    font-size: .84rem;
     font-weight: 500;
 }
 
 .metric-value {
-    font-size: 1.7rem;
     color: var(--blue);
+    font-size: 1.8rem;
     font-weight: 700;
     margin-top: 5px;
 }
 
-/* -------------------------
-   Benchmark
-------------------------- */
-
-.benchmark-title {
-    color: var(--navy);
-    font-size: 1.55rem;
-    font-weight: 700;
-    margin: 12px 0 18px;
-}
+/* =========================================
+   TABS & TABLES
+========================================= */
 
 .stTabs [data-baseweb="tab-list"] {
     gap: 12px;
@@ -674,85 +737,76 @@ html, body, [data-testid="stAppViewContainer"] {
     display: none;
 }
 
-.stDataFrame {
-    border-radius: 15px;
-    overflow: hidden;
-}
-
-/* -------------------------
-   Disclaimer & Footer
-------------------------- */
+/* =========================================
+   DISCLAIMER & FOOTER
+========================================= */
 
 .disclaimer {
-    background: #fff6df;
+    background: #fff5dc;
     color: #82611e;
     border-radius: 16px;
-    padding: 13px 18px;
-    font-size: .88rem;
+    padding: 13px 17px;
+    font-size: .87rem;
     line-height: 1.7;
-    margin-top: 20px;
+    margin-top: 22px;
 }
 
 .footer {
     text-align: center;
     color: var(--muted);
-    font-size: .85rem;
-    padding: 25px 0 5px;
+    font-size: .84rem;
+    padding: 23px 0 5px;
+    line-height: 1.8;
 }
 
-/* -------------------------
-   Alerts
-------------------------- */
+/* =========================================
+   WAVES
+========================================= */
 
-[data-testid="stAlert"] {
-    border-radius: 16px;
+.bottom-waves {
+    width: 100%;
+    height: 110px;
+    margin-top: 20px;
+    pointer-events: none;
 }
 
-/* -------------------------
-   Responsive
-------------------------- */
+/* =========================================
+   RESPONSIVE
+========================================= */
 
-@media(max-width: 900px) {
+@media(max-width: 1050px) {
 
     .hero {
-        min-height: 140px;
-        padding: 20px 4%;
+        min-height: 150px;
     }
 
     .brand-icon {
-        font-size: 60px;
-        width: 70px;
-        height: 70px;
+        width: 75px;
+        height: 85px;
     }
 
-    .brand-title {
-        font-size: 2rem;
+    .hero-brain {
+        width: 110px;
     }
 
     .tagline {
-        display: none;
-    }
-
-    .brain-art {
-        font-size: 65px;
-    }
-
-    .block-container {
-        padding-left: 1.2rem;
-        padding-right: 1.2rem;
-    }
-
-    .hero {
-        width: calc(100% + 2.4rem);
-        margin-left: -1.2rem;
-        margin-right: -1.2rem;
+        font-size: .95rem;
     }
 }
 
-@media(max-width: 600px) {
+@media(max-width: 760px) {
+
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
 
     .hero {
-        min-height: 120px;
+        width: calc(100% + 2rem);
+        margin-left: -1rem;
+        margin-right: -1rem;
+        min-height: 125px;
+        padding: 15px 4%;
     }
 
     .brand {
@@ -760,51 +814,323 @@ html, body, [data-testid="stAppViewContainer"] {
     }
 
     .brand-icon {
-        width: 50px;
-        height: 60px;
-        font-size: 45px;
+        width: 55px;
+        height: 65px;
     }
 
     .brand-title {
-        font-size: 1.6rem;
+        font-size: 1.7rem;
     }
 
     .brand-subtitle {
         font-size: .7rem;
     }
 
-    .brain-art {
-        font-size: 45px;
+    .hero-brain {
+        width: 70px;
+        height: 90px;
+    }
+
+    .tagline {
+        display: none;
     }
 
     [data-testid="stVerticalBlockBorderWrapper"] {
-        padding: 13px;
-        border-radius: 25px;
+        padding: 14px !important;
+        border-radius: 26px !important;
+    }
+
+    .upload-frame {
+        min-height: 320px;
+    }
+
+    .result-placeholder {
+        min-height: 240px;
+    }
+}
+
+@media(max-width: 480px) {
+
+    .brand-icon {
+        width: 45px;
+        height: 55px;
+    }
+
+    .brand-title {
+        font-size: 1.45rem;
+    }
+
+    .hero-brain {
+        width: 55px;
     }
 
     .upload-heading {
         font-size: 1.4rem;
     }
 
+    .result-name {
+        font-size: 1.2rem;
+    }
+
     .result-confidence strong {
-        font-size: 1.9rem;
+        font-size: 1.8rem;
     }
 
     .metric-value {
-        font-size: 1.3rem;
+        font-size: 1.35rem;
     }
 }
 
 </style>
-""", unsafe_allow_html=True)
+""")
 
 
 # =========================================================
-# 4. MODEL LOADING
+# 6. SVG ILLUSTRATIONS
 # =========================================================
 
-@st.cache_resource(show_spinner="Downloading & loading fine-tuned ResNet50...")
-def load_resnet_model() -> tf.keras.Model:
+BRAIN_SVG = """
+<svg viewBox="0 0 120 130" width="100%" height="100%"
+     xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+    <linearGradient id="brainFill" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="45%" stop-color="#edf6ff"/>
+        <stop offset="100%" stop-color="#a9cef5"/>
+    </linearGradient>
+
+    <linearGradient id="brainStroke" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#75b5f5"/>
+        <stop offset="100%" stop-color="#225bb8"/>
+    </linearGradient>
+
+    <filter id="brainShadow" x="-30%" y="-30%" width="160%" height="160%">
+        <feGaussianBlur stdDeviation="3"/>
+    </filter>
+</defs>
+
+<ellipse cx="60" cy="116" rx="35" ry="6"
+         fill="#6d9edc" opacity=".18" filter="url(#brainShadow)"/>
+
+<path d="
+M59 19
+C48 7 31 12 27 25
+C13 25 9 39 16 49
+C6 60 12 76 23 80
+C18 94 30 104 42 99
+C47 111 57 110 60 102
+C63 110 76 111 81 99
+C94 105 106 93 97 80
+C109 72 109 56 99 49
+C105 36 96 23 83 25
+C77 12 67 12 59 19Z"
+fill="url(#brainFill)"
+stroke="url(#brainStroke)"
+stroke-width="3.5"
+stroke-linejoin="round"/>
+
+<path d="
+M60 19V102
+M29 29C22 35 26 45 35 46
+M20 55C31 51 40 58 38 68
+M24 79C34 73 43 81 43 91
+M44 19C50 27 48 35 43 39
+M45 46C53 43 57 49 56 57
+M38 63C49 61 53 70 48 78
+M91 29C98 36 94 45 85 46
+M100 55C89 51 80 58 82 68
+M96 79C86 73 77 81 77 91
+M76 19C70 27 72 35 77 39
+M75 46C67 43 63 49 64 57
+M82 63C71 61 67 70 72 78"
+fill="none"
+stroke="#80b1e9"
+stroke-width="2.2"
+stroke-linecap="round"/>
+
+<path d="M35 29C40 20 49 20 54 25"
+fill="none" stroke="#fff" stroke-width="4"
+stroke-linecap="round" opacity=".9"/>
+
+<path d="M72 23C78 18 85 21 88 26"
+fill="none" stroke="#fff" stroke-width="3"
+stroke-linecap="round" opacity=".8"/>
+
+</svg>
+"""
+
+
+UPLOAD_SVG = """
+<svg class="upload-art" viewBox="0 0 205 175"
+     xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+    <linearGradient id="uploadBlue" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#4b9bf0"/>
+        <stop offset="100%" stop-color="#1f55bc"/>
+    </linearGradient>
+    <linearGradient id="uploadWhite" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fff"/>
+        <stop offset="100%" stop-color="#c8e0ff"/>
+    </linearGradient>
+</defs>
+
+<!-- Scanner corners -->
+<path d="M35 32V14H55 M150 14H170V32
+         M35 135V153H55 M150 153H170V135"
+      fill="none" stroke="#3275d8" stroke-width="5"
+      stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- Brain -->
+<g transform="translate(48 16) scale(.91)">
+    <path d="
+    M59 19C48 7 31 12 27 25
+    C13 25 9 39 16 49
+    C6 60 12 76 23 80
+    C18 94 30 104 42 99
+    C47 111 57 110 60 102
+    C63 110 76 111 81 99
+    C94 105 106 93 97 80
+    C109 72 109 56 99 49
+    C105 36 96 23 83 25
+    C77 12 67 12 59 19Z"
+    fill="url(#uploadWhite)"
+    stroke="#5d9de4"
+    stroke-width="3.5"/>
+
+    <path d="M60 19V102
+    M29 29C22 35 26 45 35 46
+    M20 55C31 51 40 58 38 68
+    M24 79C34 73 43 81 43 91
+    M44 19C50 27 48 35 43 39
+    M91 29C98 36 94 45 85 46
+    M100 55C89 51 80 58 82 68
+    M96 79C86 73 77 81 77 91
+    M76 19C70 27 72 35 77 39"
+    fill="none" stroke="#82b5eb"
+    stroke-width="2.2" stroke-linecap="round"/>
+</g>
+
+<!-- Camera circle -->
+<circle cx="148" cy="125" r="28"
+        fill="url(#uploadBlue)"
+        stroke="#edf5ff" stroke-width="3"/>
+
+<g transform="translate(132 109)"
+   fill="none" stroke="#fff"
+   stroke-width="2.4"
+   stroke-linejoin="round">
+
+    <path d="M3 8H8L11 4H20L23 8H28V26H3Z"/>
+    <circle cx="15.5" cy="17" r="5.5"/>
+</g>
+
+<!-- Sparkles -->
+<path d="M179 47L183 57L193 61L183 65L179 75L175 65L165 61L175 57Z"
+      fill="#78b6f2"/>
+
+<path d="M25 85L28 92L35 95L28 98L25 105L22 98L15 95L22 92Z"
+      fill="#91bff0"/>
+
+</svg>
+"""
+
+
+SHIELD_SVG = """
+<svg class="shield-art" viewBox="0 0 225 115"
+     xmlns="http://www.w3.org/2000/svg">
+
+<defs>
+    <linearGradient id="shieldBrain" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff"/>
+        <stop offset="100%" stop-color="#b7d7fa"/>
+    </linearGradient>
+
+    <linearGradient id="shieldBlue" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#59a8f5"/>
+        <stop offset="100%" stop-color="#174db6"/>
+    </linearGradient>
+</defs>
+
+<ellipse cx="110" cy="102" rx="77" ry="8"
+         fill="#fff" opacity=".45"/>
+
+<!-- Brain -->
+<g transform="translate(57 5) scale(.85)">
+    <path d="
+    M59 19C48 7 31 12 27 25
+    C13 25 9 39 16 49
+    C6 60 12 76 23 80
+    C18 94 30 104 42 99
+    C47 111 57 110 60 102
+    C63 110 76 111 81 99
+    C94 105 106 93 97 80
+    C109 72 109 56 99 49
+    C105 36 96 23 83 25
+    C77 12 67 12 59 19Z"
+    fill="url(#shieldBrain)"
+    stroke="#6da7e7"
+    stroke-width="3"/>
+
+    <path d="M60 19V102
+    M29 29C22 35 26 45 35 46
+    M20 55C31 51 40 58 38 68
+    M91 29C98 36 94 45 85 46
+    M100 55C89 51 80 58 82 68"
+    fill="none"
+    stroke="#80b2e8"
+    stroke-width="2.2"
+    stroke-linecap="round"/>
+</g>
+
+<!-- Shield -->
+<g transform="translate(146 56)">
+    <path d="
+    M0 -34
+    L29 -23
+    V4
+    C29 22 14 34 0 40
+    C-14 34 -29 22 -29 4
+    V-23Z"
+    fill="url(#shieldBlue)"
+    stroke="#fff"
+    stroke-width="3"/>
+
+    <path d="M-14 1L-4 12L15 -10"
+          fill="none"
+          stroke="#fff"
+          stroke-width="6"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+</g>
+
+<!-- Sparkles -->
+<path d="M30 20L34 29L43 33L34 37L30 46L26 37L17 33L26 29Z"
+      fill="#7eb7ef"/>
+
+<path d="M205 27L208 34L215 37L208 40L205 47L202 40L195 37L202 34Z"
+      fill="#8ebcf0"/>
+
+</svg>
+"""
+
+
+SPARKLE_SVG = """
+<svg viewBox="0 0 40 40" width="28" height="28"
+     xmlns="http://www.w3.org/2000/svg">
+    <path d="M20 1L25 15L39 20L25 25L20 39L15 25L1 20L15 15Z"
+          fill="#3275d8"/>
+</svg>
+"""
+
+
+# =========================================================
+# 7. MODEL LOADING
+# =========================================================
+
+@st.cache_resource(show_spinner="Downloading & loading fine-tuned ResNet50 model...")
+def load_resnet_model():
 
     if not os.path.exists(MODEL_LOCAL_PATH):
 
@@ -820,7 +1146,7 @@ def load_resnet_model() -> tf.keras.Model:
     ):
         raise RuntimeError(
             "Failed to download the model from Google Drive. "
-            "Check that sharing is set to Anyone with the link."
+            "Please verify that sharing is set to Anyone with the link."
         )
 
     model = tf.keras.models.load_model(
@@ -832,7 +1158,7 @@ def load_resnet_model() -> tf.keras.Model:
 
 
 # =========================================================
-# 5. IMAGE PREPROCESSING
+# 8. IMAGE PREPROCESSING
 # =========================================================
 
 def prepare_image(image: Image.Image) -> np.ndarray:
@@ -856,32 +1182,30 @@ def prepare_image(image: Image.Image) -> np.ndarray:
 
 
 # =========================================================
-# 6. HELPER FUNCTIONS
+# 9. HTML COMPONENTS
 # =========================================================
 
 def render_probability_bars(probs):
 
     sorted_probs = sorted(
         zip(CLASS_NAMES, probs),
-        key=lambda x: x[1],
+        key=lambda item: item[1],
         reverse=True
     )
 
     bars_html = ""
 
-    for i, (name, probability) in enumerate(sorted_probs):
+    for index, (class_name, probability) in enumerate(sorted_probs):
 
         percentage = float(probability) * 100
 
-        safe_name = html.escape(name)
-
-        best_class = "best" if i == 0 else ""
+        best_class = "best" if index == 0 else ""
 
         bars_html += f"""
         <div class="prob-row">
 
             <div class="prob-label {best_class}">
-                <span>{safe_name}</span>
+                <span>{html.escape(class_name)}</span>
                 <span>{percentage:.2f}%</span>
             </div>
 
@@ -899,7 +1223,8 @@ def render_probability_bars(probs):
     <div class="probability-tray">
 
         <div class="tray-title">
-            📊 Class Probability Distribution
+            {SPARKLE_SVG}
+            Class Probability Distribution
         </div>
 
         {bars_html}
@@ -908,33 +1233,87 @@ def render_probability_bars(probs):
     """
 
 
+def render_result_card(pred_class, pred_conf):
+
+    info = CLASS_INFO[pred_class]
+
+    if pred_class == "notumor":
+        icon_svg = """
+        <svg viewBox="0 0 50 50" fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+            <path d="M25 3L43 10V23C43 35 35 43 25 47C15 43 7 35 7 23V10Z"
+                  fill="#fff"/>
+            <path d="M15 25L22 32L36 17"
+                  stroke="#3275d8" stroke-width="4"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        """
+    else:
+        icon_svg = BRAIN_SVG.replace(
+            'width="100%" height="100%"',
+            'width="39" height="39"'
+        )
+
+    return f"""
+    <div class="result-badge">
+
+        <div class="result-icon">
+            {icon_svg}
+        </div>
+
+        <div class="result-name">
+            {html.escape(info['title'])}
+        </div>
+
+    </div>
+
+    <div class="result-confidence">
+        Confidence:
+        <strong>{pred_conf:.2f}%</strong>
+    </div>
+
+    <div class="result-status">
+        {html.escape(info['badge'])}
+    </div>
+
+    <div class="result-description">
+        {html.escape(info['description'])}
+    </div>
+    """
+
+
 def render_metric(label, value):
 
-    st.markdown(
-        f"""
-        <div class="metric-box">
-            <div class="metric-label">{label}</div>
-            <div class="metric-value">{value}</div>
+    st.html(f"""
+    <div class="metric-box">
+
+        <div class="metric-label">
+            {html.escape(label)}
         </div>
-        """,
-        unsafe_allow_html=True
-    )
+
+        <div class="metric-value">
+            {html.escape(value)}
+        </div>
+
+    </div>
+    """)
 
 
 # =========================================================
-# 7. HEADER
+# 10. HEADER
 # =========================================================
 
-st.markdown("""
+st.html(f"""
 <div class="hero">
 
     <div class="brand">
 
         <div class="brand-icon">
-            🧠
+            {BRAIN_SVG}
         </div>
 
         <div>
+
             <div class="brand-title">
                 BrainCare <span>AI</span>
             </div>
@@ -942,6 +1321,7 @@ st.markdown("""
             <div class="brand-subtitle">
                 SCAN • DETECT • ANALYZE
             </div>
+
         </div>
 
     </div>
@@ -953,28 +1333,36 @@ st.markdown("""
             <span>Smarter Healthcare ♡</span>
         </div>
 
-        <div class="brain-art">
-            🧠
+        <div class="hero-brain">
+            {BRAIN_SVG}
         </div>
 
     </div>
 
 </div>
-""", unsafe_allow_html=True)
-
-
-st.markdown("""
-<div class="intro">
-    Upload a brain MRI scan for AI-powered classification using
-    our fine-tuned <strong>ResNet50</strong> model.
-    The system classifies scans into four categories:
-    Glioma, Meningioma, Pituitary Tumor, and No Tumor.
-</div>
-""", unsafe_allow_html=True)
+""")
 
 
 # =========================================================
-# 8. LOAD MODEL
+# 11. INTRODUCTION
+# =========================================================
+
+st.html("""
+<div class="intro">
+
+    Upload a brain MRI scan for AI-powered classification
+    using our fine-tuned <strong>ResNet50</strong> model.
+
+    The system classifies scans into four categories:
+    <strong>Glioma, Meningioma, Pituitary Tumor,</strong>
+    and <strong>No Tumor.</strong>
+
+</div>
+""")
+
+
+# =========================================================
+# 12. LOAD MODEL
 # =========================================================
 
 try:
@@ -988,7 +1376,7 @@ except Exception as exc:
 
 
 # =========================================================
-# 9. UPLOAD & RESULT LAYOUT
+# 13. UPLOAD & RESULT LAYOUT
 # =========================================================
 
 col_upload, col_result = st.columns(
@@ -998,33 +1386,35 @@ col_upload, col_result = st.columns(
 
 
 # ---------------------------------------------------------
-# Upload Card
+# UPLOAD CARD
 # ---------------------------------------------------------
 
 with col_upload:
 
     with st.container(border=True):
 
-        st.markdown("""
+        st.html("""
         <div class="section-title">
-            <span>✦</span>
-            Upload MRI Scan
+            ✦ Upload MRI Scan
         </div>
+        """)
 
-        <div class="upload-art">
-            <div class="upload-brain">🧠</div>
-            <div class="upload-icon">📷</div>
+        st.html(f"""
+        <div class="upload-frame">
+
+            {UPLOAD_SVG}
+
+            <h2 class="upload-heading">
+                Upload a Brain MRI
+            </h2>
+
+            <p class="upload-description">
+                Select a clear brain MRI image
+                for AI analysis and classification.
+            </p>
+
         </div>
-
-        <h2 class="upload-heading">
-            Upload a Brain MRI
-        </h2>
-
-        <p class="upload-description">
-            Select a clear brain MRI image for AI analysis
-            and tumor classification.
-        </p>
-        """, unsafe_allow_html=True)
+        """)
 
         uploaded_file = st.file_uploader(
             "Choose MRI Image",
@@ -1048,42 +1438,36 @@ with col_upload:
 
         else:
 
-            st.markdown("""
-            <div style="
-                text-align:center;
-                color:#7183a1;
-                font-size:.88rem;
-                margin-top:10px;
-            ">
+            st.html("""
+            <div class="upload-caption">
                 JPG • JPEG • PNG
                 <br>
                 Maximum clarity is recommended
             </div>
-            """, unsafe_allow_html=True)
+            """)
 
 
 # ---------------------------------------------------------
-# Result Card
+# RESULT CARD
 # ---------------------------------------------------------
 
 with col_result:
 
     with st.container(border=True):
 
-        st.markdown("""
+        st.html("""
         <div class="section-title">
-            <span>✦</span>
-            Analysis Result
+            ✦ Analysis Result
         </div>
-        """, unsafe_allow_html=True)
+        """)
 
         if uploaded_file is None:
 
-            st.markdown("""
+            st.html(f"""
             <div class="result-placeholder">
 
-                <div class="placeholder-icon">
-                    🧠
+                <div class="placeholder-art">
+                    {BRAIN_SVG}
                 </div>
 
                 <h2 class="result-heading">
@@ -1096,14 +1480,16 @@ with col_result:
                 </p>
 
             </div>
-            """, unsafe_allow_html=True)
+
+            <div class="shield-tray">
+                {SHIELD_SVG}
+            </div>
+            """)
 
         else:
 
-            # Image preprocessing
             processed_input = prepare_image(pil_img)
 
-            # Prediction
             with st.spinner("Analyzing MRI scan..."):
 
                 probs = model.predict(
@@ -1119,13 +1505,13 @@ with col_result:
 
             info = CLASS_INFO[pred_class]
 
-            # Result image + prediction
-            result_img_col, result_info_col = st.columns(
+            # Result layout
+            result_image_col, result_info_col = st.columns(
                 [1, 1],
                 gap="medium"
             )
 
-            with result_img_col:
+            with result_image_col:
 
                 st.image(
                     pil_img,
@@ -1136,55 +1522,37 @@ with col_result:
 
             with result_info_col:
 
-                st.markdown(
-                    f"""
-                    <div class="result-badge">
-
-                        <div class="result-icon">
-                            {info['icon']}
-                        </div>
-
-                        <div>
-                            {html.escape(info['title'])}
-                        </div>
-
-                    </div>
-
-                    <div class="result-confidence">
-                        Confidence:
-                        <strong>{pred_conf:.2f}%</strong>
-                    </div>
-
-                    <div class="result-status">
-                        {html.escape(info['badge'])}
-                    </div>
-
-                    <div class="result-description">
-                        {html.escape(info['description'])}
-                    </div>
-                    """,
-                    unsafe_allow_html=True
+                st.html(
+                    render_result_card(
+                        pred_class,
+                        pred_conf
+                    )
                 )
 
             # Probability distribution
-            st.markdown(
-                render_probability_bars(probs),
-                unsafe_allow_html=True
+            st.html(
+                render_probability_bars(probs)
             )
 
+            # Shield illustration
+            st.html(f"""
+            <div class="shield-tray">
+                {SHIELD_SVG}
+            </div>
+            """)
+
 
 # =========================================================
-# 10. MODEL PERFORMANCE SECTION
+# 14. MODEL PERFORMANCE
 # =========================================================
 
-st.markdown(
-    '<div class="benchmark-title">📊 Model Performance</div>',
-    unsafe_allow_html=True
-)
+st.html("""
+<div class="benchmark-title">
+    ✦ Model Performance
+</div>
+""")
 
-
-# Main model metrics
-metric1, metric2, metric3 = st.columns(3)
+metric1, metric2, metric3 = st.columns(3, gap="medium")
 
 with metric1:
     render_metric("Test Accuracy", "95.90%")
@@ -1197,7 +1565,7 @@ with metric3:
 
 
 # =========================================================
-# 11. BENCHMARK & CLASS METRICS
+# 15. BENCHMARK & PER-CLASS METRICS
 # =========================================================
 
 st.markdown("<br>", unsafe_allow_html=True)
@@ -1210,13 +1578,11 @@ tab1, tab2 = st.tabs([
 
 with tab1:
 
-    st.markdown(
-        "### Architecture Comparison"
-    )
+    st.markdown("### Architecture Comparison")
 
     st.caption(
-        "Comparison of the evaluated deep learning architectures "
-        "on the test dataset."
+        "Comparison of the evaluated deep learning "
+        "architectures on the test dataset."
     )
 
     benchmark_df = pd.DataFrame(
@@ -1232,9 +1598,7 @@ with tab1:
 
 with tab2:
 
-    st.markdown(
-        "### ResNet50 Classification Metrics"
-    )
+    st.markdown("### ResNet50 Classification Metrics")
 
     st.caption(
         "Per-class precision, recall, F1-score, and support."
@@ -1252,10 +1616,10 @@ with tab2:
 
 
 # =========================================================
-# 12. DISCLAIMER & FOOTER
+# 16. DISCLAIMER
 # =========================================================
 
-st.markdown("""
+st.html("""
 <div class="disclaimer">
 
     ⚠️ <strong>Medical Disclaimer:</strong>
@@ -1270,8 +1634,34 @@ st.markdown("""
 <div class="footer">
 
     BrainCare AI • Deep Learning MRI Classification
+
     <br>
+
     Powered by Fine-Tuned ResNet50
 
 </div>
-""", unsafe_allow_html=True)
+
+<div class="bottom-waves">
+
+    <svg viewBox="0 0 1440 110"
+         preserveAspectRatio="none"
+         width="100%" height="100%">
+
+        <path
+            d="M0 45 C180 0 300 95 530 70
+               S930 5 1150 48 S1350 75 1440 35
+               V110 H0Z"
+            fill="#c9ddf9"
+            opacity=".55"/>
+
+        <path
+            d="M0 75 C200 25 370 110 620 85
+               S1050 25 1260 70 S1380 90 1440 65
+               V110 H0Z"
+            fill="#b5d0f7"
+            opacity=".6"/>
+
+    </svg>
+
+</div>
+""")
