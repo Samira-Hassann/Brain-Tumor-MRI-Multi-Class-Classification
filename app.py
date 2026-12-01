@@ -15,6 +15,7 @@ import tensorflow as tf  # noqa: E402
 from PIL import Image, ImageOps  # noqa: E402
 from tensorflow.keras.applications.resnet50 import preprocess_input  # noqa: E402
 
+
 # ---------------------------------------------------------
 # Page config
 # ---------------------------------------------------------
@@ -24,6 +25,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
 
 # ---------------------------------------------------------
 # Config
@@ -57,21 +59,146 @@ CLASS_INFO = {
 }
 
 BENCHMARK = pd.DataFrame([
-    {"Model": "ResNet50 (Deployed)", "Test Accuracy": "95.90%", "Test Loss": 0.3566, "Macro F1": 0.9579, "Params": "24,114,308"},
-    {"Model": "EfficientNetB0", "Test Accuracy": "95.33%", "Test Loss": 0.3429, "Macro F1": 0.9520, "Params": "~5.3M"},
-    {"Model": "DenseNet121", "Test Accuracy": "94.89%", "Test Loss": 0.4011, "Macro F1": 0.9479, "Params": "~8.0M"},
-    {"Model": "Custom CNN (Scratch)", "Test Accuracy": "81.44%", "Test Loss": 0.7775, "Macro F1": 0.8051, "Params": "4,276,740"},
+    {
+        "Model": "ResNet50 (Deployed)",
+        "Test Accuracy": "95.90%",
+        "Test Loss": 0.3566,
+        "Macro F1": 0.9579,
+        "Params": "24,114,308",
+    },
+    {
+        "Model": "EfficientNetB0",
+        "Test Accuracy": "95.33%",
+        "Test Loss": 0.3429,
+        "Macro F1": 0.9520,
+        "Params": "~5.3M",
+    },
+    {
+        "Model": "DenseNet121",
+        "Test Accuracy": "94.89%",
+        "Test Loss": 0.4011,
+        "Macro F1": 0.9479,
+        "Params": "~8.0M",
+    },
+    {
+        "Model": "Custom CNN (Scratch)",
+        "Test Accuracy": "81.44%",
+        "Test Loss": 0.7775,
+        "Macro F1": 0.8051,
+        "Params": "4,276,740",
+    },
 ])
 
 METRICS = pd.DataFrame([
-    {"Class": "glioma", "Precision": 0.9970, "Recall": 0.8575, "F1-Score": 0.9220, "Support": 386},
-    {"Class": "meningioma", "Precision": 0.9282, "Recall": 0.9749, "F1-Score": 0.9510, "Support": 398},
-    {"Class": "notumor", "Precision": 0.9412, "Recall": 1.0000, "F1-Score": 0.9697, "Support": 400},
-    {"Class": "pituitary", "Precision": 0.9780, "Recall": 1.0000, "F1-Score": 0.9889, "Support": 400},
+    {
+        "Class": "glioma",
+        "Precision": 0.9970,
+        "Recall": 0.8575,
+        "F1-Score": 0.9220,
+        "Support": 386,
+    },
+    {
+        "Class": "meningioma",
+        "Precision": 0.9282,
+        "Recall": 0.9749,
+        "F1-Score": 0.9510,
+        "Support": 398,
+    },
+    {
+        "Class": "notumor",
+        "Precision": 0.9412,
+        "Recall": 1.0000,
+        "F1-Score": 0.9697,
+        "Support": 400,
+    },
+    {
+        "Class": "pituitary",
+        "Precision": 0.9780,
+        "Recall": 1.0000,
+        "F1-Score": 0.9889,
+        "Support": 400,
+    },
 ])
 
+
 # ---------------------------------------------------------
-# Clean & Balanced Styling (No broken tables or noisy boxes)
+# Table Styling
+# ---------------------------------------------------------
+def style_table(df: pd.DataFrame, highlight_first: bool = False):
+    """Apply a consistent dark navy / cyan style to Streamlit tables."""
+
+    def row_style(row):
+        if highlight_first and row.name == 0:
+            background = "#173B50"
+            foreground = "#7DD3FC"
+            weight = "700"
+        elif row.name % 2 == 0:
+            background = "#10243D"
+            foreground = "#E2EAF2"
+            weight = "500"
+        else:
+            background = "#0C1D32"
+            foreground = "#CBD5E1"
+            weight = "500"
+
+        return [
+            (
+                f"background-color: {background}; "
+                f"color: {foreground}; "
+                f"font-weight: {weight}; "
+                "border-bottom: 1px solid #263E55;"
+            )
+            for _ in row
+        ]
+
+    table_styles = [
+        {
+            "selector": "th",
+            "props": [
+                ("background-color", "#1A3655"),
+                ("color", "#7DD3FC"),
+                ("font-weight", "700"),
+                ("font-size", "13px"),
+                ("padding", "13px 12px"),
+                ("border-bottom", "2px solid #256080"),
+                ("text-align", "center"),
+            ],
+        },
+        {
+            "selector": "td",
+            "props": [
+                ("padding", "12px"),
+                ("font-size", "12px"),
+                ("text-align", "center"),
+            ],
+        },
+        {
+            "selector": "table",
+            "props": [
+                ("border-collapse", "separate"),
+                ("border-spacing", "0"),
+                ("border-radius", "10px"),
+                ("overflow", "hidden"),
+                ("border", "1px solid #263E55"),
+                ("width", "100%"),
+            ],
+        },
+    ]
+
+    return (
+        df.style
+        .apply(row_style, axis=1)
+        .set_table_styles(table_styles)
+        .format({
+            col: "{:.4f}"
+            for col in ["Test Loss", "Macro F1", "Precision", "Recall", "F1-Score"]
+            if col in df.columns
+        })
+    )
+
+
+# ---------------------------------------------------------
+# Clean & Balanced Styling
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -146,17 +273,43 @@ st.markdown(
         line-height: 1.55;
     }
 
+    /* Improved 3D-style brain illustration */
     .brain-svg-wrap {
         flex-shrink: 0;
-        width: 118px;
-        height: 118px;
-        border-radius: 22px;
-        background: rgba(7, 17, 32, 0.45);
-        border: 1px solid rgba(125, 211, 252, 0.25);
+        width: 145px;
+        height: 145px;
+        border-radius: 28px;
+        background:
+            radial-gradient(
+                circle at 50% 35%,
+                rgba(56, 189, 248, 0.20),
+                rgba(15, 37, 68, 0.15) 65%
+            );
+        border: 1px solid rgba(125, 211, 252, 0.30);
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        box-shadow:
+            inset 0 1px 15px rgba(125, 211, 252, 0.10),
+            0 12px 30px rgba(0, 0, 0, 0.25);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .brain-svg-wrap::before {
+        content: "";
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: rgba(56, 189, 248, 0.12);
+        filter: blur(30px);
+    }
+
+    .brain-svg-wrap svg {
+        position: relative;
+        z-index: 1;
+        filter: drop-shadow(0 7px 8px rgba(0, 0, 0, 0.25));
     }
 
     /* Cards */
@@ -266,6 +419,32 @@ st.markdown(
         font-weight: 800 !important;
     }
 
+    /* DataFrame theme: dark rows, clear headers, readable text */
+    [data-testid="stDataFrame"] {
+        border: 1px solid #263E55;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #0C1D32;
+    }
+
+    [data-testid="stDataFrame"] [role="columnheader"] {
+        background: #1A3655 !important;
+        color: #7DD3FC !important;
+        font-weight: 700 !important;
+    }
+
+    [data-testid="stDataFrame"] [role="gridcell"] {
+        color: #E2EAF2 !important;
+    }
+
+    [data-testid="stDataFrame"] [role="row"]:nth-child(even) [role="gridcell"] {
+        background: #10243D !important;
+    }
+
+    [data-testid="stDataFrame"] [role="row"]:nth-child(odd) [role="gridcell"] {
+        background: #0C1D32 !important;
+    }
+
     .bc-note {
         text-align: center;
         color: #94a3b8;
@@ -282,14 +461,20 @@ st.markdown(
             flex-direction: column;
             text-align: center;
         }
+
+        .brain-svg-wrap {
+            width: 125px;
+            height: 125px;
+        }
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
+
 # ---------------------------------------------------------
-# Sidebar (Clean & Simple)
+# Sidebar
 # ---------------------------------------------------------
 with st.sidebar:
     st.markdown("### 🧠 BrainCare AI")
@@ -301,10 +486,14 @@ with st.sidebar:
     st.write("- **Classes:** Glioma, Meningioma, Pituitary, No Tumor")
     st.write("- **Test Accuracy:** 95.90%")
     st.divider()
-    st.caption("For educational and research demonstration only. Not a substitute for medical diagnosis.")
+    st.caption(
+        "For educational and research demonstration only. "
+        "Not a substitute for medical diagnosis."
+    )
+
 
 # ---------------------------------------------------------
-# Wide Hero Header with Clean Brain SVG
+# Hero Header with improved brain SVG
 # ---------------------------------------------------------
 st.markdown(
     """
@@ -313,28 +502,109 @@ st.markdown(
             <div class="bc-tag">RESNET50 • BRAIN MRI CLASSIFIER</div>
             <h1>BrainCare <span>AI</span></h1>
             <p>
-                Upload a brain MRI scan to classify <strong>Glioma</strong>, <strong>Meningioma</strong>,
-                <strong>Pituitary Tumor</strong>, or <strong>No Tumor</strong> with class probability scores.
+                Upload a brain MRI scan to classify <strong>Glioma</strong>,
+                <strong>Meningioma</strong>, <strong>Pituitary Tumor</strong>,
+                or <strong>No Tumor</strong> with class probability scores.
             </p>
         </div>
+
         <div class="brain-svg-wrap" aria-hidden="true">
-            <svg width="84" height="84" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="116" height="116"
+                 viewBox="0 0 120 120"
+                 fill="none"
+                 xmlns="http://www.w3.org/2000/svg">
+
                 <defs>
-                    <linearGradient id="brainGrad" x1="10" y1="8" x2="54" y2="56" gradientUnits="userSpaceOnUse">
-                        <stop offset="0%" stop-color="#7dd3fc"/>
-                        <stop offset="55%" stop-color="#38bdf8"/>
-                        <stop offset="100%" stop-color="#2563eb"/>
+                    <linearGradient id="brainLeft" x1="20" y1="15" x2="58" y2="100"
+                                    gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#BAE6FD"/>
+                        <stop offset="35%" stop-color="#38BDF8"/>
+                        <stop offset="75%" stop-color="#1685C5"/>
+                        <stop offset="100%" stop-color="#164E85"/>
                     </linearGradient>
+
+                    <linearGradient id="brainRight" x1="65" y1="15" x2="100" y2="100"
+                                    gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#E0F2FE"/>
+                        <stop offset="35%" stop-color="#60C9F2"/>
+                        <stop offset="75%" stop-color="#258FCB"/>
+                        <stop offset="100%" stop-color="#164E85"/>
+                    </linearGradient>
+
+                    <filter id="brainShadow" x="5" y="5" width="110" height="110">
+                        <feGaussianBlur stdDeviation="4"/>
+                    </filter>
                 </defs>
-                <path d="M32 12C25.5 12 20.5 16.2 19.5 21.8C14.8 22.8 11.5 27 11.5 32.2C11.5 36.8 14.3 40.8 18.4 42.4C19.3 47.6 23.8 51.5 29.3 51.5H32V12Z"
-                      fill="url(#brainGrad)" fill-opacity="0.25" stroke="#7dd3fc" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M32 12C38.5 12 43.5 16.2 44.5 21.8C49.2 22.8 52.5 27 52.5 32.2C52.5 36.8 49.7 40.8 45.6 42.4C44.7 47.6 40.2 51.5 34.7 51.5H32V12Z"
-                      fill="url(#brainGrad)" fill-opacity="0.38" stroke="#38bdf8" stroke-width="2.2" stroke-linejoin="round"/>
-                <path d="M32 14V50" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"/>
-                <path d="M21 27C24.5 27 26.5 29.5 28.5 29.5" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M18.5 35C22.5 35 25 37.5 28.5 37.5" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M43 27C39.5 27 37.5 29.5 35.5 29.5" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
-                <path d="M45.5 35C41.5 35 39 37.5 35.5 37.5" stroke="#e0f2fe" stroke-width="1.6" stroke-linecap="round"/>
+
+                <ellipse cx="60" cy="101" rx="35" ry="7"
+                         fill="#020817" opacity=".45"
+                         filter="url(#brainShadow)"/>
+
+                <!-- Left hemisphere -->
+                <path
+                    d="M58 20
+                       C51 12 39 13 32 20
+                       C22 20 17 29 19 38
+                       C11 44 13 57 19 63
+                       C14 73 21 83 29 86
+                       C30 96 43 101 52 94
+                       L59 89 Z"
+                    fill="url(#brainLeft)"
+                    stroke="#BAE6FD"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                />
+
+                <!-- Right hemisphere -->
+                <path
+                    d="M62 20
+                       C69 12 81 13 88 20
+                       C98 20 103 29 101 38
+                       C109 44 107 57 101 63
+                       C106 73 99 83 91 86
+                       C90 96 77 101 68 94
+                       L61 89 Z"
+                    fill="url(#brainRight)"
+                    stroke="#BAE6FD"
+                    stroke-width="1.5"
+                    stroke-linejoin="round"
+                />
+
+                <path d="M60 19 C58 39 62 64 60 94"
+                      stroke="#E0F2FE"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                      opacity=".85"/>
+
+                <!-- Left folds -->
+                <g stroke="#E0F2FE" stroke-width="2"
+                   stroke-linecap="round" opacity=".8">
+                    <path d="M29 31 C37 25 43 30 45 37"/>
+                    <path d="M20 48 C28 43 36 46 39 53"/>
+                    <path d="M24 67 C32 62 40 65 43 72"/>
+                    <path d="M35 84 C42 79 49 81 52 87"/>
+                    <path d="M43 22 C49 27 49 32 47 37"/>
+                    <path d="M31 57 C37 54 43 56 47 61"/>
+                </g>
+
+                <!-- Right folds -->
+                <g stroke="#E0F2FE" stroke-width="2"
+                   stroke-linecap="round" opacity=".8">
+                    <path d="M91 31 C83 25 77 30 75 37"/>
+                    <path d="M100 48 C92 43 84 46 81 53"/>
+                    <path d="M96 67 C88 62 80 65 77 72"/>
+                    <path d="M85 84 C78 79 71 81 68 87"/>
+                    <path d="M77 22 C71 27 71 32 73 37"/>
+                    <path d="M89 57 C83 54 77 56 73 61"/>
+                </g>
+
+                <!-- Highlights -->
+                <path d="M31 24 C39 17 48 19 53 27"
+                      stroke="white" stroke-width="3"
+                      stroke-linecap="round" opacity=".55"/>
+                <path d="M89 24 C81 17 72 19 67 27"
+                      stroke="white" stroke-width="3"
+                      stroke-linecap="round" opacity=".55"/>
             </svg>
         </div>
     </div>
@@ -342,11 +612,16 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
 # ---------------------------------------------------------
 # Model loading
 # ---------------------------------------------------------
 def _is_valid_keras_file(path: str) -> bool:
-    return os.path.exists(path) and os.path.getsize(path) > 0 and zipfile.is_zipfile(path)
+    return (
+        os.path.exists(path)
+        and os.path.getsize(path) > 0
+        and zipfile.is_zipfile(path)
+    )
 
 
 @st.cache_resource(show_spinner="Downloading & loading the model (first run only)...")
@@ -354,14 +629,23 @@ def load_model():
     if not _is_valid_keras_file(MODEL_LOCAL_PATH):
         if os.path.exists(MODEL_LOCAL_PATH):
             os.remove(MODEL_LOCAL_PATH)
-        gdown.download(id=MODEL_FILE_ID, output=MODEL_LOCAL_PATH, quiet=False)
+
+        gdown.download(
+            id=MODEL_FILE_ID,
+            output=MODEL_LOCAL_PATH,
+            quiet=False,
+        )
 
     if not _is_valid_keras_file(MODEL_LOCAL_PATH):
         raise RuntimeError(
             "Could not download a valid model file from Google Drive. "
             "Make sure sharing is set to 'Anyone with the link'."
         )
-    return tf.keras.models.load_model(MODEL_LOCAL_PATH, compile=False)
+
+    return tf.keras.models.load_model(
+        MODEL_LOCAL_PATH,
+        compile=False,
+    )
 
 
 try:
@@ -379,7 +663,11 @@ except Exception as exc:  # noqa: BLE001
 # Inference
 # ---------------------------------------------------------
 def prepare_image(image: Image.Image) -> np.ndarray:
-    image = ImageOps.exif_transpose(image).convert("RGB").resize(IMG_SIZE, Image.Resampling.BILINEAR)
+    image = (
+        ImageOps.exif_transpose(image)
+        .convert("RGB")
+        .resize(IMG_SIZE, Image.Resampling.BILINEAR)
+    )
     arr = np.expand_dims(np.array(image, dtype=np.float32), axis=0)
     return preprocess_input(arr)
 
@@ -398,13 +686,17 @@ left, right = st.columns([1, 1.15], gap="large")
 with left:
     with st.container(border=True):
         st.subheader("Upload MRI Scan")
+
         uploaded = st.file_uploader(
             "Choose MRI image",
             type=["jpg", "jpeg", "png"],
             label_visibility="collapsed",
         )
+
         if uploaded:
             img = Image.open(uploaded)
+            img = ImageOps.exif_transpose(img).convert("RGB")
+
             st.image(
                 img,
                 caption=f"{uploaded.name} • {img.size[0]} × {img.size[1]} px",
@@ -413,12 +705,15 @@ with left:
         else:
             st.caption("JPG • JPEG • PNG")
 
+
 with right:
     with st.container(border=True):
         st.subheader("Analysis Result")
 
         if not uploaded:
-            st.info("Upload a brain MRI image on the left to see the classification here.")
+            st.info(
+                "Upload a brain MRI image on the left to see the classification here."
+            )
         else:
             try:
                 with st.spinner("Analyzing MRI scan..."):
@@ -439,7 +734,9 @@ with right:
                         <p class="res-title">{title}</p>
                         <span class="{tag_cls}">{badge}</span>
                     </div>
-                    <div class="res-conf">Confidence: {probs[idx] * 100:.2f}%</div>
+                    <div class="res-conf">
+                        Confidence: {probs[idx] * 100:.2f}%
+                    </div>
                 </div>
                 <p class="res-desc">{desc}</p>
                 """,
@@ -448,6 +745,7 @@ with right:
 
             for i in np.argsort(probs)[::-1]:
                 pct = float(probs[i]) * 100.0
+
                 st.markdown(
                     f"""
                     <div class="p-row">
@@ -456,12 +754,15 @@ with right:
                             <span>{pct:.2f}%</span>
                         </div>
                         <div class="p-track">
-                            <div class="p-fill" style="width:{min(pct, 100.0):.2f}%;"></div>
+                            <div class="p-fill"
+                                 style="width:{min(pct, 100.0):.2f}%;">
+                            </div>
                         </div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+
 
 # ---------------------------------------------------------
 # Model Performance Section
@@ -474,19 +775,43 @@ c2.metric("Macro F1-Score", "0.9579")
 c3.metric("Test Loss", "0.3566")
 
 st.write("")
-tab1, tab2 = st.tabs(["🏆 Model Benchmark", "📈 ResNet50 Per-Class Metrics"])
-with tab1:
-    st.caption("Comparison of the evaluated architectures on the test dataset.")
-    st.dataframe(BENCHMARK, use_container_width=True, hide_index=True)
-with tab2:
-    st.caption("Per-class precision, recall, F1-score, and support.")
-    st.dataframe(METRICS, use_container_width=True, hide_index=True)
 
+tab1, tab2 = st.tabs([
+    "🏆 Model Benchmark",
+    "📈 ResNet50 Per-Class Metrics",
+])
+
+with tab1:
+    st.caption(
+        "Comparison of the evaluated architectures on the test dataset."
+    )
+    st.dataframe(
+        style_table(BENCHMARK, highlight_first=True),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+with tab2:
+    st.caption(
+        "Per-class precision, recall, F1-score, and support."
+    )
+    st.dataframe(
+        style_table(METRICS),
+        use_container_width=True,
+        hide_index=True,
+    )
+
+
+# ---------------------------------------------------------
+# Medical Disclaimer
+# ---------------------------------------------------------
 st.markdown(
     """
     <div class="bc-note">
-        <strong>Medical Disclaimer:</strong> This application is for educational and research demonstration only.
-        It is not a substitute for professional medical diagnosis, clinical evaluation, or medical advice.
+        <strong>Medical Disclaimer:</strong>
+        This application is for educational and research demonstration only.
+        It is not a substitute for professional medical diagnosis,
+        clinical evaluation, or medical advice.
     </div>
     """,
     unsafe_allow_html=True,
